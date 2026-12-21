@@ -10,7 +10,7 @@ A 9-phase Vertical MVP roadmap to build the **DCKAP Incubation Centre (GCT, Coim
 - Integer phases (1, 2, 3): Planned milestone work
 - Decimal phases (2.1, 2.2): Urgent insertions (marked with INSERTED)
 
-- [ ] **Phase 1: Foundations** - Verify package compatibility, scaffold React/Vite/ESLint workspace, and build original CSS `@layer` design system
+- [x] **Phase 1: Foundations** - Verify package compatibility, scaffold React/Vite/ESLint workspace, and build original CSS `@layer` design system
 - [ ] **Phase 2: App Shell** - Clean grouped dual-logo Navbar, mobile drawer, Footer, routing shells, UI primitives, and verification-tagged `src/data/` schema
 - [ ] **Phase 3: Interactive Introduction** - Session-gated `/` intro with optional video/static backdrop, scroll-driven curved dotted SVG arrow, mobile fallback, and Replay trigger
 - [ ] **Phase 4: Homepage** - Original startup-incubator Hero, audience CTAs, DCKAP–GCT relationship, leadership spotlight, and reusable section previews
@@ -32,7 +32,7 @@ A 9-phase Vertical MVP roadmap to build the **DCKAP Incubation Centre (GCT, Coim
   1. Target package versions (`react`, `react-dom`, `react-router`, `vite`, `@vitejs/plugin-react`, ESLint flat-config plugins) are verified on npm for Node `v24.16.0` compatibility before `npm install`.
   2. Running `npm run dev`, `npm run build`, `npm run preview`, and `npm run lint` succeeds with zero errors.
   3. Global CSS `@layer` files (`tokens`, `reset`, `base`, `layout`, `utilities`) expose the brand palette, original typography/spacing scale, `100svh`/`100dvh` viewport helpers, `overflow-x: clip`, and centralized `--z-*` tokens, with client-side fallback routing verified in `vite preview` (hosting-specific rewrite files deferred to Phase 9).
-**Plans**: TBD
+**Plans**: 1/1 complete (verified: `lint`, `build`, `dev`, `preview`)
 
 ### Phase 2: App Shell
 **Goal**: Deliver the shared site shell (`Navbar`, mobile drawer, `Footer`, `SkipLink`, `ScrollToTop`, `404`), clean grouped navigation, reusable UI primitives, safe `sessionStorage` utilities, and verification-tagged `src/data/` schemas with zero fabricated DCKAP claims.
@@ -134,7 +134,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8 →
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Foundations | 0/TBD | Not started | - |
+| 1. Foundations | 1/1 | Complete | 2026-12-21 |
 | 2. App Shell | 0/TBD | Not started | - |
 | 3. Interactive Introduction | 0/TBD | Not started | - |
 | 4. Homepage | 0/TBD | Not started | - |

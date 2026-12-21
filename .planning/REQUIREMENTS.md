@@ -9,9 +9,9 @@ Requirements for initial release. Each maps to a single roadmap phase in the 9-p
 
 ### Foundation & Original Design System
 
-- [ ] **FOUND-01**: Package availability and compatibility are verified before installation, and the project runs on React, Vite, JavaScript, React Router (importing exclusively from `'react-router'`), and ESLint flat config with working `dev`, `build`, `preview`, and `lint` scripts.
-- [ ] **FOUND-02**: Global plain CSS `@layer` design system establishes an **original startup-incubator visual identity** (not reproducing any reference website) using deep navy, white, light grey, orange, charcoal, and black tokens, original typography/spacing scale, `100svh`/`100dvh` viewport helpers, `overflow-x: clip`, and centralized `--z-*` scale.
-- [ ] **FOUND-03**: Local Vite preview SPA routing works cleanly in Phase 1, while hosting-specific SPA fallback configuration (`public/_redirects`, `vercel.json`, or host-specific `404.html`/base path) is configured in Phase 9 after the deployment platform is selected.
+- [x] **FOUND-01**: Package availability and compatibility are verified before installation, and the project runs on React, Vite, JavaScript, React Router (importing exclusively from `'react-router'`), and ESLint flat config with working `dev`, `build`, `preview`, and `lint` scripts.
+- [x] **FOUND-02**: Global plain CSS `@layer` design system establishes an **original startup-incubator visual identity** (not reproducing any reference website) using deep navy, white, light grey, orange, charcoal, and black tokens, original typography/spacing scale, `100svh`/`100dvh` viewport helpers, `overflow-x: clip`, and centralized `--z-*` scale.
+- [x] **FOUND-03**: Local Vite preview SPA routing works cleanly in Phase 1, while hosting-specific SPA fallback configuration (`public/_redirects`, `vercel.json`, or host-specific `404.html`/base path) is configured in Phase 9 after the deployment platform is selected.
 
 ### App Shell & Verification-Tagged Data Layer
 
@@ -95,9 +95,9 @@ Which phases cover which requirements. Populated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| FOUND-01 | Phase 1: Foundations | Pending |
-| FOUND-02 | Phase 1: Foundations | Pending |
-| FOUND-03 | Phase 1: Foundations | Pending |
+| FOUND-01 | Phase 1: Foundations | Complete |
+| FOUND-02 | Phase 1: Foundations | Complete |
+| FOUND-03 | Phase 1: Foundations | Complete |
 | SHELL-01 | Phase 2: App Shell | Pending |
 | SHELL-02 | Phase 2: App Shell | Pending |
 | SHELL-03 | Phase 2: App Shell | Pending |
