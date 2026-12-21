@@ -14,7 +14,7 @@
 Temporary copy (invented founding years, sample startup counts like "25+ startups", placeholder mentor names/photos, mock phone numbers, or sample incubation stages) blends into polished UI and gets mistaken for official DCKAP/GCT fact during demos or deployment. Worse, the **Submit Your Idea** page displays a convincing form with a document-upload field and a green "Submission received!" state, causing real GCT students to believe their idea pitch and deck were safely delivered to DCKAP when v1 has no backend or storage.
 
 **Why it happens:**
-When building a UI-first incubator site before official assets arrive, developers copy realistic filler text from reference sites (e.g., IITM SIE, NSRCEL, Y Combinator) so layouts "look complete" in screenshots and Stitch comparisons. Without structural separation and explicit verification flags, nobody remembers which text is real and which is fabricated—and simulated form confirmations feel indistinguishable from live submissions.
+When building a UI-first incubator site before official assets arrive, developers copy realistic filler text from reference sites (e.g., IITM SIE, NSRCEL, Y Combinator) so layouts "look complete" in screenshots and design reviews. Without structural separation and explicit verification flags, nobody remembers which text is real and which is fabricated—and simulated form confirmations feel indistinguishable from live submissions.
 
 **How to avoid:**
 1. **Centralize all content in `src/data/`** with explicit metadata fields on every record/section (for example, `status: 'placeholder' | 'pending-verification' | 'verified'`, `sourceNote`, and optional `lastVerified`).

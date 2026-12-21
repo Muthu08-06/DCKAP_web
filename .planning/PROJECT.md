@@ -20,7 +20,7 @@ Clearly present the DCKAP Incubation Centre's innovation ecosystem and make it e
 - **Customer**: Prospective student innovators, incubated/aspiring startups, mentors, industry collaborators, and supporting organizations visiting the DCKAP Incubation Centre digital presence.
 - **Revenue model**: Non-commercial institutional incubation website (enquiries for mentorship, collaboration, and sponsorship rather than direct online transactions).
 - **Success metric**: Visitors clearly understand the centre's purpose, explore startups/events/ecosystem smoothly across desktop, tablet, and mobile, and complete valid navigation and enquiry flows (once official forms and content are approved).
-- **Strategy notes**: Visual inspiration drawn from IIT Madras School of Innovation & Entrepreneurship, NSRCEL (IIM Bangalore), CIIC, AIC Anna Incubator, Y Combinator, and AIC RAISE; initial layout references created in Google Stitch (to be shared as available).
+- **Strategy notes**: Original visual identity developed from scratch using deep navy, white, light grey, orange, and charcoal—exploring original layouts, typography, spacing, visual storytelling, and interactions. Reference incubators (IIT Madras SIE, NSRCEL IIMB, CIIC, AIC Anna Incubator, Y Combinator, AIC RAISE) informed high-level expectations only; do not reproduce any existing website.
 
 ## Requirements
 
@@ -30,16 +30,16 @@ Clearly present the DCKAP Incubation Centre's innovation ecosystem and make it e
 
 ### Active
 
-- [ ] **Interactive Introduction**: Full-screen innovation/technology background video, DCKAP logo (top-left), central intro statements, scroll-driven curved arrow along a dotted path revealing innovation messages, and an "Enter the Innovation" button. Smooth and lightweight, with a simpler vertical experience on mobile. Shows once per browser session on first visit, with a replay option in navbar/footer.
+- [ ] **Interactive Introduction**: Optional innovation/technology background video (starts with a polished static placeholder backdrop when approved video footage is unavailable), DCKAP logo (top-left), central intro statements, scroll-driven curved arrow along a dotted SVG path revealing innovation messages (signature interaction), and an "Enter the Innovation" button. Smooth and lightweight, with a simpler vertical experience on mobile. Shows once per browser session on first visit, with a replay option in navbar/footer.
 - [ ] **Home Page**: Professional hero, navigation bar with DCKAP & GCT logos, About introduction, DCKAP–GCT–Incubation Centre relationship (years shown only once confirmed), leadership message with photo & LinkedIn link, infrastructure & mentor previews, startups & student innovations preview, incubation process overview, featured events preview, and "Submit Your Idea" + "Get Involved" CTAs.
 - [ ] **About Us Page**: Centre introduction, vision & mission, history & milestones, DCKAP and GCT relationship, and leadership information.
 - [ ] **Our Ecosystem Page**: Infrastructure photo gallery and mentor cards (photo, name, designation).
 - [ ] **Startups & Innovations Page**: Incubated startups and student projects with descriptions, problem statements, solutions, team info, photos, demo video embeds/links, and download option for approved project presentations or documents.
 - [ ] **Incubation Process Page**: Stage-by-stage overview (idea submission, initial evaluation, selection, mentorship & guidance, prototype development, testing & validation, further development & growth), support info, and FAQs—marked as pending official verification until confirmed with DCKAP.
-- [ ] **Submit Your Idea Page**: Eligibility and guidelines, applicant/project details, idea/prototype submission UI with document attachment field and confirmation state—gated behind official approval status before going live as an active submission form.
+- [ ] **Submit Your Idea Page**: Eligibility and guidelines, applicant/project details, idea/prototype submission UI with local-only document attachment preview—disabled as an official submission workflow with a clear approval notice until DCKAP approves the process.
 - [ ] **Events & Activities Page**: Upcoming and past events, featured Porikalam '26 section, event posters, photos, registration links, and link to the separate official Porikalam website.
-- [ ] **Get Involved Page**: Pathways to join as a mentor, collaborate as industry, provide technical/business guidance, enquire about sponsorship/funding, or contribute to projects, plus a collaboration enquiry form with validation and simulated submission state.
-- [ ] **Contact Us Page**: Official contact information, embedded Google Maps location, contact form with validation and simulated submission state, and official social media links.
+- [ ] **Get Involved Page**: Pathways to join as a mentor, collaborate as industry, provide technical/business guidance, enquire about sponsorship/funding, or contribute to projects, plus a collaboration enquiry form with validation that clearly states submissions are simulated demonstrations (not delivered, stored, or transmitted).
+- [ ] **Contact Us Page**: Official contact information, embedded Google Maps location, contact form with validation that clearly states submissions are simulated demonstrations (not delivered, stored, or transmitted), and official social media links.
 - [ ] **Brand & Responsive UI System**: Deep navy blue, white, light grey, orange, charcoal, and black palette implemented via global CSS design tokens; startup-incubator aesthetic (not a conventional college template); responsive across desktop, tablet, and mobile.
 - [ ] **Data-Driven Placeholders & Content Integrity**: All content separated into clean data modules (`src/data/`). Zero fabricated achievements, partnerships, people, statistics, or official claims; clearly labeled placeholders wherever official DCKAP assets/details are not yet verified.
 
@@ -54,7 +54,7 @@ Clearly present the DCKAP Incubation Centre's innovation ecosystem and make it e
 ## Context
 
 - **Greenfield project**: Workspace initialized with Git (`C:\Users\Dell\DCKAP`). Node.js `v24.16.0` and npm `11.13.0` are installed.
-- **Design references**: The user has explored startup incubator websites (IITM SIE, NSRCEL IIMB, CIIC, AIC Anna Incubator, Y Combinator, AIC RAISE) and prepared initial visual designs in Google Stitch that can be incorporated as screenshots/references are shared.
+- **Original design direction**: Do not use external mockup screenshots or reproduce existing reference websites. Build an original startup-incubator visual identity from scratch using deep navy, white, light grey, orange, charcoal, and black—exploring original typography, spacing, visual storytelling, and interactions. Reference incubators (IITM SIE, NSRCEL IIMB, CIIC, AIC Anna Incubator, Y Combinator, AIC RAISE) informed domain expectations only.
 - **Content readiness**: Official DCKAP & GCT logos, high-resolution campus/infrastructure photos, mentor/leadership photos and LinkedIn URLs, startup profiles, demo videos, approved documents, Porikalam '26 official URL/assets, starting years, and verified contact details still need to be collected. All data structures must make swapping placeholders for verified content effortless.
 - **Teaching & collaboration style**: Act as a senior frontend developer guiding the user step-by-step. Explain important commands, files, and concepts in simple English. Do not build multiple phases at once; ask for user approval before moving between major development phases.
 
@@ -62,7 +62,8 @@ Clearly present the DCKAP Incubation Centre's innovation ecosystem and make it e
 
 - **Tech stack**: React, Vite, JavaScript, React Router, and plain CSS (global CSS custom properties + per-component CSS files) — user preference; keep dependencies minimal.
 - **Content accuracy**: Never fabricate DCKAP achievements, services, partnerships, statistics, or people — use clearly identified placeholders until verified.
-- **Submission gate**: Submit Your Idea form must not go live as an official submission workflow until DCKAP approves the process.
+- **Institutional accuracy**: DCKAP–GCT relationship, leadership details, services, incubation stages, achievements, and other institutional claims must use verified or approved information only; use clearly identified placeholders otherwise.
+- **Form privacy & approval gate**: Contact and Get Involved forms must explicitly state they are simulated demonstrations that are not delivered, stored, or transmitted. Submit Your Idea remains disabled as an official workflow until DCKAP approves the process.
 - **Performance & UX**: Interactive Introduction video and scroll-driven SVG arrow animation must remain smooth and lightweight, with a simpler vertical experience on mobile and respect for `prefers-reduced-motion`.
 - **Responsive design**: Must work cleanly on desktop, tablet, and mobile viewports.
 
@@ -72,9 +73,10 @@ Clearly present the DCKAP Incubation Centre's innovation ecosystem and make it e
 |----------|-----------|---------|
 | React + Vite + JavaScript + plain CSS (design tokens + per-component CSS) | Matches user learning goals, fast local dev server, minimal dependencies, maintainable without CSS-in-JS or Tailwind overhead | — Pending |
 | React Router for multi-page navigation | Clean URLs for all 9 main pages (Home, About, Ecosystem, Startups, Process, Submit Idea, Events, Get Involved, Contact) | — Pending |
-| Frontend-only forms with client-side validation & simulated submit state | No backend yet; allows full UX testing and clear gating of Submit Your Idea until DCKAP approves the official process | — Pending |
+| Frontend-only forms with client-side validation & simulated submit state | No backend yet; Contact & Get Involved clearly label simulated-only demos with zero storage/transmission; Submit Your Idea remains disabled until DCKAP approves the process | — Pending |
 | Interactive Intro shown once per browser session (`sessionStorage`) + replay link | Preserves the signature first-visit experience without frustrating returning visitors or obstructing page testing | — Pending |
-| Clearly labeled placeholders stored in centralized `src/data/` files | Enforces zero fabrication and lets verified DCKAP content, Stitch designs, and assets drop in cleanly without rewriting components | — Pending |
+| Clearly labeled placeholders stored in centralized `src/data/` files | Enforces zero fabrication and lets verified DCKAP content and official assets drop in cleanly without rewriting components | — Pending |
+| Original visual identity & clean grouped navigation | Avoids copying reference websites or overcrowding the header; groups related pages cleanly | — Pending |
 | Step-by-step phase-gated delivery with plain-English explanations | Ensures the user understands the architecture, commands, and code at every milestone and approves each transition | — Pending |
 
 ## Evolution
