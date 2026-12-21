@@ -1,0 +1,81 @@
+@layer components {
+  .ui-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    padding: 0.6875rem 1.25rem;
+    font-size: var(--text-sm);
+    font-weight: var(--weight-semibold);
+    line-height: 1.2;
+    border-radius: var(--radius-md);
+    border: 1.5px solid transparent;
+    transition:
+      background-color var(--duration-fast) var(--ease-standard),
+      border-color var(--duration-fast) var(--ease-standard),
+      color var(--duration-fast) var(--ease-standard),
+      transform var(--duration-fast) var(--ease-standard);
+    white-space: nowrap;
+  }
+
+  .ui-btn:active {
+    transform: translateY(1px);
+  }
+
+  .ui-btn--primary {
+    background-color: var(--color-orange);
+    color: var(--color-deep-navy);
+  }
+
+  .ui-btn--primary:hover {
+    background-color: var(--color-orange-hover);
+    color: var(--color-charcoal);
+  }
+
+  .ui-btn--secondary {
+    background-color: var(--color-deep-navy);
+    color: var(--color-white);
+  }
+
+  .ui-btn--secondary:hover {
+    background-color: var(--color-navy-hover);
+  }
+
+  .ui-btn--outline {
+    background-color: transparent;
+    border-color: var(--color-deep-navy);
+    color: var(--color-deep-navy);
+  }
+
+  .ui-btn--outline:hover {
+    background-color: var(--color-surface-muted);
+  }
+
+  .ui-btn--outline-inverse {
+    background-color: transparent;
+    border-color: rgba(255, 255, 255, 0.5);
+    color: var(--color-white);
+  }
+
+  .ui-btn--outline-inverse:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+    border-color: var(--color-white);
+  }
+
+  .ui-btn--sm {
+    padding: 0.5rem 0.9375rem;
+    font-size: var(--text-xs);
+  }
+
+  .ui-btn--lg {
+    padding: 0.875rem 1.625rem;
+    font-size: var(--text-base);
+  }
+
+  .ui-btn:disabled,
+  .ui-btn[aria-disabled='true'] {
+    opacity: 0.55;
+    cursor: not-allowed;
+    transform: none;
+  }
+}

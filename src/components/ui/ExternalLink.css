@@ -1,0 +1,22 @@
+@layer components {
+  .ui-external-link {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    color: var(--color-deep-navy);
+    font-weight: var(--weight-medium);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    transition: color var(--duration-fast) var(--ease-standard);
+  }
+
+  .ui-external-link:hover {
+    color: var(--color-orange-text);
+  }
+
+  .ui-external-link--disabled {
+    color: var(--color-text-muted);
+    text-decoration: none;
+    cursor: default;
+  }
+}

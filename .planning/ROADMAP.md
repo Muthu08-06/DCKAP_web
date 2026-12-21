@@ -11,7 +11,7 @@ A 9-phase Vertical MVP roadmap to build the **DCKAP Incubation Centre (GCT, Coim
 - Decimal phases (2.1, 2.2): Urgent insertions (marked with INSERTED)
 
 - [x] **Phase 1: Foundations** - Verify package compatibility, scaffold React/Vite/ESLint workspace, and build original CSS `@layer` design system
-- [ ] **Phase 2: App Shell** - Clean grouped dual-logo Navbar, mobile drawer, Footer, routing shells, UI primitives, and verification-tagged `src/data/` schema
+- [x] **Phase 2: App Shell** - Clean grouped dual-logo Navbar, mobile drawer, Footer, routing shells, UI primitives, and verification-tagged `src/data/` schema
 - [ ] **Phase 3: Interactive Introduction** - Session-gated `/` intro with optional video/static backdrop, scroll-driven curved dotted SVG arrow, mobile fallback, and Replay trigger
 - [ ] **Phase 4: Homepage** - Original startup-incubator Hero, audience CTAs, DCKAP–GCT relationship, leadership spotlight, and reusable section previews
 - [ ] **Phase 5: About & Ecosystem** - `/about` institutional story & pending milestones, plus `/ecosystem` infrastructure gallery lightbox and mentor directory
@@ -44,7 +44,7 @@ A 9-phase Vertical MVP roadmap to build the **DCKAP Incubation Centre (GCT, Coim
   1. Sticky dual-logo (DCKAP & GCT) Navbar groups related pages cleanly without crowding the header, highlights active routes, exposes a persistent "Submit Your Idea" CTA, and opens an accessible mobile drawer on small viewports.
   2. Navigating across all 9 placeholder routes resets scroll to top (preserving `#hash` links), unknown URLs render a helpful `404` page, and the skip link moves focus directly to `<main>`.
   3. Centralized `src/data/` files tag every entry with `'placeholder' | 'pending-verification' | 'verified'`, feature flags default safely (`ideaSubmissionEnabled: false`, `showRelationshipYears: false`, `introVideoSrc: null`), and shared UI primitives render cleanly.
-**Plans**: TBD
+**Plans**: 1/1 complete (verified: `lint`, `build`, all 9 routes + 404 on `preview`)
 
 ### Phase 3: Interactive Introduction
 **Goal**: Build the isolated, session-gated Interactive Introduction on `/` featuring a polished static placeholder backdrop (with an optional video slot), top-left DCKAP logo, signature scroll-driven curved dotted SVG path and arrowhead, vertical mobile/reduced-motion fallback, and Navbar/Footer Replay trigger.
@@ -135,7 +135,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8 →
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Foundations | 1/1 | Complete | 2026-12-21 |
-| 2. App Shell | 0/TBD | Not started | - |
+| 2. App Shell | 1/1 | Complete | 2026-12-21 |
 | 3. Interactive Introduction | 0/TBD | Not started | - |
 | 4. Homepage | 0/TBD | Not started | - |
 | 5. About & Ecosystem | 0/TBD | Not started | - |

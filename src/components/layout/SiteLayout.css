@@ -1,0 +1,18 @@
+@layer layout {
+  .site-layout {
+    min-height: 100vh;
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .site-layout__main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .site-layout__main:focus {
+    outline: none;
+  }
+}

@@ -15,10 +15,10 @@ Requirements for initial release. Each maps to a single roadmap phase in the 9-p
 
 ### App Shell & Verification-Tagged Data Layer
 
-- [ ] **SHELL-01**: Visitor can navigate all 9 pages via a clean, uncluttered sticky dual-logo (DCKAP & GCT) Navbar that groups related pages where appropriate (rather than overcrowding the header), keeps a persistent "Submit Your Idea" CTA, provides an accessible mobile drawer, and pairs with a structured Footer.
-- [ ] **SHELL-02**: Visitor can jump to main content via a skip link, land at the top on route changes (preserving `#hash` anchors), and see a helpful `404` page for unknown URLs.
-- [ ] **SHELL-03**: All copy, media paths, external links, and feature flags live in centralized `src/data/` modules tagged with `'placeholder' | 'pending-verification' | 'verified'`, ensuring zero fabricated DCKAP–GCT relationships, leadership details, services, stages, achievements, or stats.
-- [ ] **SHELL-04**: Reusable UI primitives (`Button`, `Card`, `Badge`, `SectionHeading`, `VerificationNotice`, `Modal`, `ExternalLink`, `PageHeader`) keep layouts consistent and prevent duplication between Home previews and dedicated pages.
+- [x] **SHELL-01**: Visitor can navigate all 9 pages via a clean, uncluttered sticky dual-logo (DCKAP & GCT) Navbar that groups related pages where appropriate (rather than overcrowding the header), keeps a persistent "Submit Your Idea" CTA, provides an accessible mobile drawer, and pairs with a structured Footer.
+- [x] **SHELL-02**: Visitor can jump to main content via a skip link, land at the top on route changes (preserving `#hash` anchors), and see a helpful `404` page for unknown URLs.
+- [x] **SHELL-03**: All copy, media paths, external links, and feature flags live in centralized `src/data/` modules tagged with `'placeholder' | 'pending-verification' | 'verified'`, ensuring zero fabricated DCKAP–GCT relationships, leadership details, services, stages, achievements, or stats.
+- [x] **SHELL-04**: Reusable UI primitives (`Button`, `Card`, `Badge`, `SectionHeading`, `VerificationNotice`, `Modal`, `ExternalLink`, `PageHeader`) keep layouts consistent and prevent duplication between Home previews and dedicated pages.
 
 ### Interactive Introduction
 
@@ -98,10 +98,10 @@ Which phases cover which requirements. Populated during roadmap creation.
 | FOUND-01 | Phase 1: Foundations | Complete |
 | FOUND-02 | Phase 1: Foundations | Complete |
 | FOUND-03 | Phase 1: Foundations | Complete |
-| SHELL-01 | Phase 2: App Shell | Pending |
-| SHELL-02 | Phase 2: App Shell | Pending |
-| SHELL-03 | Phase 2: App Shell | Pending |
-| SHELL-04 | Phase 2: App Shell | Pending |
+| SHELL-01 | Phase 2: App Shell | Complete |
+| SHELL-02 | Phase 2: App Shell | Complete |
+| SHELL-03 | Phase 2: App Shell | Complete |
+| SHELL-04 | Phase 2: App Shell | Complete |
 | INTRO-01 | Phase 3: Interactive Introduction | Pending |
 | INTRO-02 | Phase 3: Interactive Introduction | Pending |
 | INTRO-03 | Phase 3: Interactive Introduction | Pending |
