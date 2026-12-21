@@ -9,9 +9,9 @@ Requirements for initial release. Each maps to a single roadmap phase in the 9-p
 
 ### Foundation & Original Design System
 
-- [ ] **FOUND-01**: Project runs on React 19, Vite 8, JavaScript, React Router 8 (importing exclusively from `'react-router'`), and ESLint 10 flat config with working `dev`, `build`, `preview`, and `lint` scripts.
+- [ ] **FOUND-01**: Package availability and compatibility are verified before installation, and the project runs on React, Vite, JavaScript, React Router (importing exclusively from `'react-router'`), and ESLint flat config with working `dev`, `build`, `preview`, and `lint` scripts.
 - [ ] **FOUND-02**: Global plain CSS `@layer` design system establishes an **original startup-incubator visual identity** (not reproducing any reference website) using deep navy, white, light grey, orange, charcoal, and black tokens, original typography/spacing scale, `100svh`/`100dvh` viewport helpers, `overflow-x: clip`, and centralized `--z-*` scale.
-- [ ] **FOUND-03**: Static-host SPA fallback configuration (`public/_redirects` and `vercel.json`) prevents 404 errors on hard refresh of client-side routes.
+- [ ] **FOUND-03**: Local Vite preview SPA routing works cleanly in Phase 1, while hosting-specific SPA fallback configuration (`public/_redirects`, `vercel.json`, or host-specific `404.html`/base path) is configured in Phase 9 after the deployment platform is selected.
 
 ### App Shell & Verification-Tagged Data Layer
 
@@ -59,7 +59,7 @@ Requirements for initial release. Each maps to a single roadmap phase in the 9-p
 
 ### Testing, Optimization & Launch Readiness
 
-- [ ] **QA-01**: Website passes responsive checks across desktop, tablet, and mobile (`360px`–`1440px`), keyboard navigation/WCAG AA contrast checks, `prefers-reduced-motion` and optional-video intro checks, CSS collision sweep, and SPA hard-refresh verification.
+- [ ] **QA-01**: Website passes responsive checks across desktop, tablet, and mobile (`360px`–`1440px`), keyboard navigation/WCAG AA contrast checks, `prefers-reduced-motion` and optional-video intro checks, CSS collision sweep, and hosting-specific SPA hard-refresh verification.
 - [ ] **QA-02**: A placeholder/pending-verification grep checklist and concise DCKAP Asset-Swap Handoff guide document every slot waiting for official DCKAP approval and assets.
 
 ## v2 Requirements
@@ -95,40 +95,40 @@ Which phases cover which requirements. Populated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| FOUND-01 | TBD | Pending |
-| FOUND-02 | TBD | Pending |
-| FOUND-03 | TBD | Pending |
-| SHELL-01 | TBD | Pending |
-| SHELL-02 | TBD | Pending |
-| SHELL-03 | TBD | Pending |
-| SHELL-04 | TBD | Pending |
-| INTRO-01 | TBD | Pending |
-| INTRO-02 | TBD | Pending |
-| INTRO-03 | TBD | Pending |
-| INTRO-04 | TBD | Pending |
-| HOME-01 | TBD | Pending |
-| HOME-02 | TBD | Pending |
-| HOME-03 | TBD | Pending |
-| ABOUT-01 | TBD | Pending |
-| ECO-01 | TBD | Pending |
-| ECO-02 | TBD | Pending |
-| START-01 | TBD | Pending |
-| START-02 | TBD | Pending |
-| PROC-01 | TBD | Pending |
-| EVENT-01 | TBD | Pending |
-| EVENT-02 | TBD | Pending |
-| FORM-01 | TBD | Pending |
-| IDEA-01 | TBD | Pending |
-| INV-01 | TBD | Pending |
-| CONT-01 | TBD | Pending |
-| QA-01 | TBD | Pending |
-| QA-02 | TBD | Pending |
+| FOUND-01 | Phase 1: Foundations | Pending |
+| FOUND-02 | Phase 1: Foundations | Pending |
+| FOUND-03 | Phase 1: Foundations | Pending |
+| SHELL-01 | Phase 2: App Shell | Pending |
+| SHELL-02 | Phase 2: App Shell | Pending |
+| SHELL-03 | Phase 2: App Shell | Pending |
+| SHELL-04 | Phase 2: App Shell | Pending |
+| INTRO-01 | Phase 3: Interactive Introduction | Pending |
+| INTRO-02 | Phase 3: Interactive Introduction | Pending |
+| INTRO-03 | Phase 3: Interactive Introduction | Pending |
+| INTRO-04 | Phase 3: Interactive Introduction | Pending |
+| HOME-01 | Phase 4: Homepage | Pending |
+| HOME-02 | Phase 4: Homepage | Pending |
+| HOME-03 | Phase 4: Homepage | Pending |
+| ABOUT-01 | Phase 5: About & Ecosystem | Pending |
+| ECO-01 | Phase 5: About & Ecosystem | Pending |
+| ECO-02 | Phase 5: About & Ecosystem | Pending |
+| START-01 | Phase 6: Startups & Innovations | Pending |
+| START-02 | Phase 6: Startups & Innovations | Pending |
+| PROC-01 | Phase 7: Process & Events | Pending |
+| EVENT-01 | Phase 7: Process & Events | Pending |
+| EVENT-02 | Phase 7: Process & Events | Pending |
+| FORM-01 | Phase 8: Forms and Remaining Pages | Pending |
+| IDEA-01 | Phase 8: Forms and Remaining Pages | Pending |
+| INV-01 | Phase 8: Forms and Remaining Pages | Pending |
+| CONT-01 | Phase 8: Forms and Remaining Pages | Pending |
+| QA-01 | Phase 9: Testing & Optimization | Pending |
+| QA-02 | Phase 9: Testing & Optimization | Pending |
 
 **Coverage:**
 - v1 requirements: 28 total
-- Mapped to phases: 0 (pending roadmap creation)
-- Unmapped: 28
+- Mapped to phases: 28
+- Unmapped: 0
 
 ---
 *Requirements defined: 2026-12-21*
-*Last updated: 2026-12-21 after user scope & original-design corrections*
+*Last updated: 2026-12-21 after roadmap creation (28/28 v1 requirements mapped)*
