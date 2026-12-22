@@ -6,31 +6,31 @@ import './Footer.css';
 
 export function Footer() {
   const verifiedSocials = socialLinks.filter((item) => Boolean(item.href));
+  const { address, email, phone } = siteConfig.contactInfo;
 
   return (
     <footer className="footer">
       <div className="container">
         <div className="footer__grid">
           <div>
-            <p className="footer__brand-title">{siteConfig.siteName}</p>
-            <p className="footer__brand-subtitle">
-              {siteConfig.institutionName}
-            </p>
-            {verifiedSocials.length > 0 ? (
-              <ul className="footer__list mt-4">
-                {verifiedSocials.map((item) => (
-                  <li key={item.id}>
-                    <ExternalLink href={item.href} className="footer__link">
-                      {item.label}
-                    </ExternalLink>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="footer__social-note mt-4">
-                Official social media links will be added once verified.
-              </p>
-            )}
+            <Link
+              to="/about"
+              className="footer__brand-badge"
+              aria-label={`${siteConfig.siteName} — Main Page`}
+            >
+              <img
+                src={siteConfig.logos.dckap.src}
+                alt={siteConfig.logos.dckap.alt}
+                width={siteConfig.logos.dckap.width}
+                height={siteConfig.logos.dckap.height}
+                className="footer__dckap-logo"
+              />
+              <span className="footer__brand-divider" aria-hidden="true" />
+              <span className="footer__brand-label">
+                {siteConfig.brandSubtitle}
+              </span>
+            </Link>
+            <p className="footer__brand-intro">{siteConfig.oneLineIntro}</p>
           </div>
 
           {footerNavigation.map((group) => (
@@ -47,13 +47,50 @@ export function Footer() {
               </ul>
             </div>
           ))}
+
+          <div>
+            <h2 className="footer__heading">Contact &amp; Links</h2>
+            <div className="footer__list">
+              <p className="footer__meta">{address}</p>
+              {email ? (
+                <a href={`mailto:${email}`} className="footer__link">
+                  {email}
+                </a>
+              ) : null}
+              {phone ? (
+                <a href={`tel:${phone}`} className="footer__link">
+                  {phone}
+                </a>
+              ) : null}
+              {siteConfig.gctWebsiteUrl ? (
+                <ExternalLink href={siteConfig.gctWebsiteUrl} className="footer__link">
+                  GCT Coimbatore Website
+                </ExternalLink>
+              ) : (
+                <p className="footer__meta-note">
+                  Official GCT website and contact details will be linked once verified.
+                </p>
+              )}
+              {verifiedSocials.length > 0 ? (
+                <ul className="footer__list mt-2">
+                  {verifiedSocials.map((item) => (
+                    <li key={item.id}>
+                      <ExternalLink href={item.href} className="footer__link">
+                        {item.label}
+                      </ExternalLink>
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+            </div>
+          </div>
         </div>
 
         <div className="footer__bottom">
           <p>
-            &copy; {new Date().getFullYear()} {siteConfig.siteName}.
+            &copy; {new Date().getFullYear()} {siteConfig.siteName}. All rights reserved.
           </p>
-          <p>Placeholder build — official content pending confirmation.</p>
+          <p>{siteConfig.institutionName}</p>
         </div>
       </div>
     </footer>

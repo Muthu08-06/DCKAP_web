@@ -1,20 +1,41 @@
+const BASE = import.meta.env.BASE_URL;
+
 export const siteConfig = {
   siteName: 'DCKAP Incubation Centre',
-  shortName: 'DCKAP Incubation',
+  brandWordmark: 'DCKAP',
+  brandSubtitle: 'Incubation Centre',
+  oneLineIntro:
+    'Supporting student innovators, startups, and industry collaboration at Government College of Technology, Coimbatore.',
   institutionName: 'Government College of Technology (GCT), Coimbatore',
   institutionShort: 'GCT',
-  contentStatus: 'placeholder',
+  gctWebsiteUrl: null,
+  gctWebsiteStatus: 'pending-verification',
+  logos: {
+    dckap: {
+      src: `${BASE}media/DCKAP.png`,
+      alt: 'DCKAP',
+      width: 1762,
+      height: 468,
+    },
+    gct: {
+      src: `${BASE}media/GCT_logo.png`,
+      alt: 'Government College of Technology, Coimbatore',
+      width: 439,
+      height: 493,
+    },
+  },
+  contentStatus: 'pending-verification',
   features: {
     showRelationshipYears: false,
     ideaSubmissionEnabled: false,
-    showOfficialLogos: false,
-    showVerificationBadges: true,
+    showOfficialLogos: true,
+    showVerificationBadges: false,
     introVideoSrc: null,
   },
-  contactPlaceholders: {
+  contactInfo: {
+    address: 'Government College of Technology (GCT), Coimbatore, Tamil Nadu',
     email: null,
     phone: null,
-    address: 'Government College of Technology (GCT), Coimbatore, Tamil Nadu',
     status: 'pending-verification',
     sourceNote: 'Confirm official DCKAP Incubation Centre email, phone, and exact building address.',
   },

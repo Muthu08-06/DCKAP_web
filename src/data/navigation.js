@@ -1,74 +1,38 @@
 /*
- * Single source of truth for header, mobile drawer, and footer navigation.
- * Five top-level items: Home, Explore (dropdown), Startups, Events, Connect (dropdown)
- * plus the persistent Submit Your Idea CTA.
+ * Single source of truth for primary single-line desktop navigation,
+ * mobile/tablet drawer, and footer links.
+ * No dropdown menus — all primary links stay on one horizontal line on desktop.
  */
 export const primaryNavigation = [
-  {
-    id: 'home',
-    label: 'Home',
-    to: '/',
-    type: 'link',
-  },
-  {
-    id: 'explore',
-    label: 'Explore',
-    type: 'group',
-    items: [
-      { label: 'About Us', to: '/about', description: 'Mission, history, and leadership' },
-      { label: 'Our Ecosystem', to: '/ecosystem', description: 'Infrastructure and mentors' },
-      { label: 'Incubation Process', to: '/process', description: 'Stages, support, and FAQs' },
-    ],
-  },
-  {
-    id: 'startups',
-    label: 'Startups',
-    to: '/startups',
-    type: 'link',
-  },
-  {
-    id: 'events',
-    label: 'Events',
-    to: '/events',
-    type: 'link',
-  },
-  {
-    id: 'connect',
-    label: 'Connect',
-    type: 'group',
-    items: [
-      { label: 'Get Involved', to: '/get-involved', description: 'Mentor, partner, or support' },
-      { label: 'Contact Us', to: '/contact', description: 'Reach the centre and location' },
-    ],
-  },
+  { id: 'about', label: 'About Us', to: '/about' },
+  { id: 'ecosystem', label: 'Our Ecosystem', to: '/ecosystem' },
+  { id: 'startups', label: 'Startups & Innovations', to: '/startups' },
+  { id: 'process', label: 'Incubation Process', to: '/process' },
+  { id: 'events', label: 'Events & Activities', to: '/events' },
+  { id: 'get-involved', label: 'Get Involved', to: '/get-involved' },
+  { id: 'contact', label: 'Contact Us', to: '/contact' },
 ];
 
 export const primaryCta = {
-  label: 'Submit Your Idea',
-  to: '/submit-idea',
+  label: 'Join Now',
+  to: '/get-involved',
 };
 
 export const footerNavigation = [
   {
-    heading: 'Explore',
+    heading: 'Centre',
     links: [
-      { label: 'Home', to: '/' },
       { label: 'About Us', to: '/about' },
       { label: 'Our Ecosystem', to: '/ecosystem' },
+      { label: 'Startups & Innovations', to: '/startups' },
       { label: 'Incubation Process', to: '/process' },
     ],
   },
   {
-    heading: 'Ecosystem',
+    heading: 'Engage',
     links: [
-      { label: 'Startups & Innovations', to: '/startups' },
       { label: 'Events & Activities', to: '/events' },
       { label: 'Submit Your Idea', to: '/submit-idea' },
-    ],
-  },
-  {
-    heading: 'Connect',
-    links: [
       { label: 'Get Involved', to: '/get-involved' },
       { label: 'Contact Us', to: '/contact' },
     ],

@@ -3,173 +3,157 @@
     position: sticky;
     top: 0;
     z-index: var(--z-header);
-    height: var(--header-height);
     background-color: var(--color-white);
     border-bottom: 1px solid var(--color-light-grey);
     box-shadow: var(--shadow-sm);
   }
 
   .navbar__inner {
-    height: 100%;
+    min-height: 4.75rem;
+    width: 100%;
+    max-width: 90rem; /* 1440px — gives generous breathing room for single-line desktop nav */
+    margin-inline: auto;
+    padding-inline: clamp(0.875rem, 2.5vw, 2rem);
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: var(--space-4);
+    gap: var(--space-3);
   }
 
-  /* Dual-logo brand placeholder slot */
+  /* Top-left: DCKAP official logo + "Incubation Centre" label */
   .navbar__brand {
     display: inline-flex;
     align-items: center;
     gap: var(--space-2);
     flex-shrink: 0;
     border-radius: var(--radius-sm);
+    padding-block: 2px;
   }
 
-  .navbar__logo-slot {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    padding: 0.375rem 0.625rem;
-    border-radius: var(--radius-sm);
-    font-size: var(--text-xs);
-    font-weight: var(--weight-bold);
-    letter-spacing: 0.04em;
-    line-height: 1;
-    border: 1px dashed var(--color-border-strong);
-    background-color: var(--color-surface-subtle);
-    color: var(--color-deep-navy);
+  .navbar__dckap-logo {
+    display: block;
+    height: 1.75rem; /* 28px mobile */
+    width: auto;
+    object-fit: contain;
   }
 
-  .navbar__logo-slot--accent {
-    background-color: var(--color-deep-navy);
-    border-color: var(--color-deep-navy);
-    color: var(--color-white);
-  }
-
-  .navbar__logo-divider {
+  .navbar__brand-divider {
     width: 1px;
     height: 1.5rem;
     background-color: var(--color-light-grey);
+    flex-shrink: 0;
   }
 
-  /* Desktop navigation */
+  .navbar__brand-label {
+    font-size: 0.72rem;
+    font-weight: var(--weight-bold);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    line-height: 1.15;
+    color: var(--color-deep-navy);
+    white-space: nowrap;
+  }
+
+  /* Right actions cluster (GCT logo + mobile toggle) */
+  .navbar__right {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    flex-shrink: 0;
+  }
+
+  .navbar__gct-slot {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 3px;
+    border-radius: var(--radius-sm);
+    background-color: var(--color-white);
+    flex-shrink: 0;
+  }
+
+  .navbar__gct-logo {
+    display: block;
+    height: 2.375rem; /* 38px mobile */
+    width: auto;
+    object-fit: contain;
+  }
+
+  /* Centered dark ash/charcoal rounded pill container for desktop single-line nav */
   .navbar__desktop {
     display: none;
     align-items: center;
-    gap: var(--space-1);
+    min-width: 0;
+  }
+
+  .navbar__pill {
+    display: flex;
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: 0.125rem;
+    padding: 0.375rem 0.375rem 0.375rem 0.5rem;
+    background-color: var(--color-charcoal);
+    border-radius: var(--radius-pill);
+    box-shadow: var(--shadow-md);
   }
 
   .navbar__list {
     display: flex;
     align-items: center;
-    gap: var(--space-1);
+    flex-wrap: nowrap;
+    gap: 0.125rem;
   }
 
-  .navbar__item {
-    position: relative;
-  }
-
-  .navbar__link,
-  .navbar__group-btn {
+  .navbar__link {
     display: inline-flex;
     align-items: center;
-    gap: var(--space-1);
-    padding: var(--space-2) var(--space-3);
-    font-size: var(--text-sm);
+    padding: 0.5rem 0.75rem;
+    font-size: 0.8125rem; /* 13px — crisp, legible, fits single line comfortably */
     font-weight: var(--weight-medium);
-    color: var(--color-slate-navy);
-    border-radius: var(--radius-md);
+    line-height: 1;
+    color: rgba(255, 255, 255, 0.88);
+    border-radius: var(--radius-pill);
+    white-space: nowrap;
     transition:
       background-color var(--duration-fast) var(--ease-standard),
       color var(--duration-fast) var(--ease-standard);
   }
 
-  .navbar__link:hover,
-  .navbar__group-btn:hover,
-  .navbar__group-btn[aria-expanded='true'] {
-    background-color: var(--color-surface-muted);
-    color: var(--color-deep-navy);
+  .navbar__link:hover {
+    background-color: rgba(255, 255, 255, 0.12);
+    color: var(--color-white);
   }
 
-  .navbar__link--active,
-  .navbar__group-btn--active {
-    color: var(--color-deep-navy);
+  .navbar__link--active {
+    background-color: var(--color-slate-navy);
+    color: var(--color-white);
     font-weight: var(--weight-semibold);
+    box-shadow: inset 0 -2px 0 var(--color-orange);
   }
 
-  .navbar__link--active::after {
-    content: '';
-    position: absolute;
-    left: var(--space-3);
-    right: var(--space-3);
-    bottom: 2px;
-    height: 2px;
+  .navbar__join-cta {
+    margin-left: 0.25rem;
+    padding: 0.5625rem 1.05rem;
     border-radius: var(--radius-pill);
+    font-size: 0.8125rem;
+    font-weight: var(--weight-bold);
     background-color: var(--color-orange);
-  }
-
-  .navbar__chevron {
-    transition: transform var(--duration-fast) var(--ease-standard);
-  }
-
-  .navbar__group-btn[aria-expanded='true'] .navbar__chevron {
-    transform: rotate(180deg);
-  }
-
-  /* Desktop dropdown menu */
-  .navbar__dropdown {
-    position: absolute;
-    top: calc(100% + var(--space-2));
-    left: 0;
-    min-width: 15.5rem;
-    padding: var(--space-2);
-    background-color: var(--color-white);
-    border: 1px solid var(--color-light-grey);
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-lg);
-    z-index: var(--z-header);
-  }
-
-  .navbar__dropdown-link {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    padding: var(--space-3);
-    border-radius: var(--radius-md);
-    transition: background-color var(--duration-fast) var(--ease-standard);
-  }
-
-  .navbar__dropdown-link:hover {
-    background-color: var(--color-surface-subtle);
-  }
-
-  .navbar__dropdown-link--active {
-    background-color: var(--color-orange-soft);
-  }
-
-  .navbar__dropdown-title {
-    font-size: var(--text-sm);
-    font-weight: var(--weight-semibold);
     color: var(--color-deep-navy);
-  }
-
-  .navbar__dropdown-desc {
-    font-size: var(--text-xs);
-    color: var(--color-text-muted);
-  }
-
-  .navbar__cta {
-    display: none;
+    white-space: nowrap;
     flex-shrink: 0;
   }
 
-  /* Mobile hamburger trigger */
+  .navbar__join-cta:hover {
+    background-color: var(--color-orange-hover);
+    color: var(--color-charcoal);
+  }
+
+  /* Mobile / tablet hamburger trigger */
   .navbar__toggle {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 2.75rem;
+    width: 2.75rem; /* 44px min tap target */
     height: 2.75rem;
     border-radius: var(--radius-md);
     color: var(--color-deep-navy);
@@ -180,12 +164,12 @@
     background-color: var(--color-surface-muted);
   }
 
-  /* Mobile drawer overlay */
+  /* Mobile / tablet drawer overlay */
   .navbar__backdrop {
     position: fixed;
     inset: 0;
     z-index: var(--z-drawer);
-    background-color: rgba(20, 43, 74, 0.55);
+    background-color: rgba(20, 43, 74, 0.58);
   }
 
   .navbar__drawer {
@@ -194,7 +178,7 @@
     right: 0;
     bottom: 0;
     z-index: calc(var(--z-drawer) + 1);
-    width: min(21rem, 88vw);
+    width: min(22rem, 88vw);
     display: flex;
     flex-direction: column;
     background-color: var(--color-white);
@@ -206,36 +190,27 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    height: var(--header-height);
+    min-height: 4.5rem;
     padding-inline: var(--space-5);
     border-bottom: 1px solid var(--color-light-grey);
     flex-shrink: 0;
   }
 
-  .navbar__drawer-title {
-    font-size: var(--text-sm);
-    font-weight: var(--weight-bold);
-    color: var(--color-deep-navy);
+  .navbar__drawer-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .navbar__drawer-logo {
+    height: 1.5rem;
+    width: auto;
+    object-fit: contain;
   }
 
   .navbar__drawer-body {
     flex: 1;
-    padding: var(--space-5);
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-5);
-  }
-
-  .navbar__drawer-group-label {
-    font-size: var(--text-xs);
-    font-weight: var(--weight-bold);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--color-text-muted);
-    margin-bottom: var(--space-2);
-  }
-
-  .navbar__drawer-list {
+    padding: var(--space-4) var(--space-5);
     display: flex;
     flex-direction: column;
     gap: var(--space-1);
@@ -244,11 +219,15 @@
   .navbar__drawer-link {
     display: flex;
     align-items: center;
-    padding: var(--space-3);
+    min-height: 2.875rem; /* >= 44px tap target */
+    padding: var(--space-3) var(--space-4);
     border-radius: var(--radius-md);
     font-size: var(--text-base);
     font-weight: var(--weight-medium);
     color: var(--color-slate-navy);
+    transition:
+      background-color var(--duration-fast) var(--ease-standard),
+      color var(--duration-fast) var(--ease-standard);
   }
 
   .navbar__drawer-link:hover {
@@ -257,31 +236,81 @@
   }
 
   .navbar__drawer-link--active {
-    background-color: var(--color-orange-soft);
-    color: var(--color-deep-navy);
+    background-color: var(--color-charcoal);
+    color: var(--color-white);
     font-weight: var(--weight-semibold);
+    border-left: 3px solid var(--color-orange);
   }
 
   .navbar__drawer-footer {
     padding: var(--space-5);
     border-top: 1px solid var(--color-light-grey);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
   }
 
   .navbar__drawer-cta {
     width: 100%;
+    min-height: 2.875rem;
+    border-radius: var(--radius-pill);
   }
 
-  @media (min-width: 1024px) {
+  /* Compact label on ultra-small phones so DCKAP + GCT + menu fit cleanly at 360px */
+  @media (max-width: 420px) {
+    .navbar__brand-divider,
+    .navbar__brand-label {
+      display: none;
+    }
+  }
+
+  /* Tablet logo sizing */
+  @media (min-width: 640px) {
+    .navbar__dckap-logo {
+      height: 2rem; /* 32px */
+    }
+
+    .navbar__gct-logo {
+      height: 2.75rem; /* 44px */
+    }
+
+    .navbar__brand-label {
+      font-size: 0.75rem;
+    }
+  }
+
+  /* Switch to single-line desktop pill nav only when horizontal space comfortably fits all 7 links + Join Now + both logos */
+  @media (min-width: 1200px) {
     .navbar__desktop {
       display: flex;
     }
 
-    .navbar__cta {
-      display: inline-flex;
-    }
-
     .navbar__toggle {
       display: none;
+    }
+
+    .navbar__dckap-logo {
+      height: 2.125rem; /* 34px */
+    }
+
+    .navbar__gct-logo {
+      height: 3rem; /* 48px */
+    }
+
+    .navbar__brand-label {
+      font-size: 0.75rem;
+    }
+  }
+
+  @media (min-width: 1360px) {
+    .navbar__link {
+      padding: 0.5625rem 0.9375rem;
+      font-size: 0.875rem; /* 14px on wide desktops */
+    }
+
+    .navbar__join-cta {
+      padding: 0.625rem 1.25rem;
+      font-size: 0.875rem;
     }
   }
 }

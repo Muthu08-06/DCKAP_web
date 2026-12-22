@@ -30,9 +30,8 @@ Clearly present the DCKAP Incubation Centre's innovation ecosystem and make it e
 
 ### Active
 
-- [ ] **Interactive Introduction**: Optional innovation/technology background video (starts with a polished static placeholder backdrop when approved video footage is unavailable), DCKAP logo (top-left), central intro statements, scroll-driven curved arrow along a dotted SVG path revealing innovation messages (signature interaction), and an "Enter the Innovation" button. Smooth and lightweight, with a simpler vertical experience on mobile. Shows once per browser session on first visit, with a replay option in navbar/footer.
-- [ ] **Home Page**: Professional hero, navigation bar with DCKAP & GCT logos, About introduction, DCKAP–GCT–Incubation Centre relationship (years shown only once confirmed), leadership message with photo & LinkedIn link, infrastructure & mentor previews, startups & student innovations preview, incubation process overview, featured events preview, and "Submit Your Idea" + "Get Involved" CTAs.
-- [ ] **About Us Page**: Centre introduction, vision & mission, history & milestones, DCKAP and GCT relationship, and leadership information.
+- [ ] **Interactive Introduction (`/`)**: Full-screen root entry experience with optional innovation/technology background video (suitable static backdrop when approved video is unavailable), DCKAP logo (top-left), central intro words, curved twisted arrow with a dotted route/path where scrolling moves content horizontally toward the right like a map route revealing innovation/incubation/entrepreneurship messages, pointing to an **"Enter the Innovation"** button that navigates to **`/about`**. Shows once per browser session with a replay trigger, skip/enter option, simplified vertical mobile flow, and `prefers-reduced-motion` support.
+- [ ] **About Us — Main Homepage (`/about`)**: Serves as the actual main homepage (no separate conventional Home page) with 12 sections: Hero with statement/quote and image, Submit Your Idea + Join as a Mentor CTAs, Why Choose DCKAP Incubation Centre?, DCKAP–GCT relationship diagram (years only when verified), Message from Leadership (approved photo, name, LinkedIn), Ecosystem preview, Featured startups & student innovations, Incubation process overview, Featured events, Submit Your Idea CTA, Get Involved CTA, and Footer.
 - [ ] **Our Ecosystem Page**: Infrastructure photo gallery and mentor cards (photo, name, designation).
 - [ ] **Startups & Innovations Page**: Incubated startups and student projects with descriptions, problem statements, solutions, team info, photos, demo video embeds/links, and download option for approved project presentations or documents.
 - [ ] **Incubation Process Page**: Stage-by-stage overview (idea submission, initial evaluation, selection, mentorship & guidance, prototype development, testing & validation, further development & growth), support info, and FAQs—marked as pending official verification until confirmed with DCKAP.
@@ -72,12 +71,12 @@ Clearly present the DCKAP Incubation Centre's innovation ecosystem and make it e
 | Decision | Rationale | Outcome |
 |----------|-----------|---------|
 | React + Vite + JavaScript + plain CSS (design tokens + per-component CSS) | Matches user learning goals, fast local dev server, minimal dependencies, maintainable without CSS-in-JS or Tailwind overhead | — Pending |
-| React Router for multi-page navigation | Clean URLs for all 9 main pages (Home, About, Ecosystem, Startups, Process, Submit Idea, Events, Get Involved, Contact) | — Pending |
+| React Router for multi-page navigation | `/` renders the Interactive Introduction; `/about` is the canonical main homepage; clean URLs for all 8 main pages + 404 | — Pending |
 | Frontend-only forms with client-side validation & simulated submit state | No backend yet; Contact & Get Involved clearly label simulated-only demos with zero storage/transmission; Submit Your Idea remains disabled until DCKAP approves the process | — Pending |
 | Interactive Intro shown once per browser session (`sessionStorage`) + replay link | Preserves the signature first-visit experience without frustrating returning visitors or obstructing page testing | — Pending |
 | Clearly labeled placeholders stored in centralized `src/data/` files | Enforces zero fabrication and lets verified DCKAP content and official assets drop in cleanly without rewriting components | — Pending |
-| Original visual identity & clean grouped navigation | Avoids copying reference websites or overcrowding the header; groups related pages cleanly | — Pending |
-| Step-by-step phase-gated delivery with plain-English explanations | Ensures the user understands the architecture, commands, and code at every milestone and approves each transition | — Pending |
+| Original visual identity & single-line dark pill navigation | DCKAP logo (top-left) + "Incubation Centre", centered `#17191D` rounded nav with white links (`About Us`, `Our Ecosystem`, `Startups & Innovations`, `Incubation Process`, `Events & Activities`, `Get Involved`, `Contact Us`) + orange `Join Now` CTA, GCT logo (top-right); switches to accessible drawer when horizontal space is insufficient | — Pending |
+| Official logo asset usage (`public/media/`) | Use high-res `DCKAP.png` + "Incubation Centre" text (left & footer) and `GCT_logo.png` (right); keep `DCKAP_incubation_logo.png` only as an alternative asset due to lower resolution and visible tint | — Pending |
 
 ## Evolution
 

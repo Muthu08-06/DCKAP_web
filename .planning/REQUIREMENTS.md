@@ -1,6 +1,7 @@
 # Requirements: DCKAP Incubation Centre Website
 
 **Defined:** 2026-12-21
+**Updated:** 2026-12-22 (revised Intro `/` → `/about` Main Homepage flow, single-line pill navigation, and responsive criteria)
 **Core Value:** Clearly present the DCKAP Incubation Centre's innovation ecosystem and make it easy for students, startups, mentors, and partners to understand the centre, discover opportunities, and connect—without presenting any unverified official facts.
 
 ## v1 Requirements
@@ -10,61 +11,60 @@ Requirements for initial release. Each maps to a single roadmap phase in the 9-p
 ### Foundation & Original Design System
 
 - [x] **FOUND-01**: Package availability and compatibility are verified before installation, and the project runs on React, Vite, JavaScript, React Router (importing exclusively from `'react-router'`), and ESLint flat config with working `dev`, `build`, `preview`, and `lint` scripts.
-- [x] **FOUND-02**: Global plain CSS `@layer` design system establishes an **original startup-incubator visual identity** (not reproducing any reference website) using deep navy, white, light grey, orange, charcoal, and black tokens, original typography/spacing scale, `100svh`/`100dvh` viewport helpers, `overflow-x: clip`, and centralized `--z-*` scale.
+- [x] **FOUND-02**: Global plain CSS `@layer` design system establishes an **original startup-incubator visual identity** using Deep Navy `#142B4A`, Slate Navy `#243B53`, Orange `#F28C28`, White `#FFFFFF`, Light Grey `#E5E7EB`, and Charcoal `#17191D` tokens, original typography/spacing scale, `100svh`/`100dvh` viewport helpers, `overflow-x: clip`, and centralized `--z-*` scale.
 - [x] **FOUND-03**: Local Vite preview SPA routing works cleanly in Phase 1, while hosting-specific SPA fallback configuration (`public/_redirects`, `vercel.json`, or host-specific `404.html`/base path) is configured in Phase 9 after the deployment platform is selected.
 
-### App Shell & Verification-Tagged Data Layer
+### App Shell, Single-Line Navigation & Responsive Structure
 
-- [x] **SHELL-01**: Visitor can navigate all 9 pages via a clean, uncluttered sticky dual-logo (DCKAP & GCT) Navbar that groups related pages where appropriate (rather than overcrowding the header), keeps a persistent "Submit Your Idea" CTA, provides an accessible mobile drawer, and pairs with a structured Footer.
-- [x] **SHELL-02**: Visitor can jump to main content via a skip link, land at the top on route changes (preserving `#hash` anchors), and see a helpful `404` page for unknown URLs.
-- [x] **SHELL-03**: All copy, media paths, external links, and feature flags live in centralized `src/data/` modules tagged with `'placeholder' | 'pending-verification' | 'verified'`, ensuring zero fabricated DCKAP–GCT relationships, leadership details, services, stages, achievements, or stats.
-- [x] **SHELL-04**: Reusable UI primitives (`Button`, `Card`, `Badge`, `SectionHeading`, `VerificationNotice`, `Modal`, `ExternalLink`, `PageHeader`) keep layouts consistent and prevent duplication between Home previews and dedicated pages.
+- [x] **SHELL-01**: Sticky desktop header renders `DCKAP.png` + "Incubation Centre" on the top-left, `GCT_logo.png` on the top-right, and a centered dark ash/charcoal rounded pill container (`#17191D`) with white single-line text links (**no dropdowns**, no wrapping): `About Us`, `Our Ecosystem`, `Startups & Innovations`, `Incubation Process`, `Events & Activities`, `Get Involved`, `Contact Us`, plus an orange **`Join Now`** CTA (`/get-involved`). Switches cleanly via responsive breakpoint to an accessible hamburger drawer on smaller laptops, tablets, and mobile.
+- [x] **SHELL-02**: Shared Footer displays the DCKAP logo + "Incubation Centre" label, one-line intro, quick navigation links, official contact info (when verified), GCT website link (guarded until verified), verified official social media links, and copyright notice. Includes skip link to `<main>`, route-change scroll reset (preserving `#hash`), and helpful `404` page linking back to `/about`.
+- [x] **SHELL-03**: All site copy, routes, logos (`public/media/`), external links, and feature flags live in centralized `src/data/` modules tagged with `'placeholder' | 'pending-verification' | 'verified'`; internal `sourceNote` metadata is never exposed in public UI, and dev-only messages (`Placeholder`, `App Shell Ready`, etc.) do not appear on public-facing pages.
+- [x] **SHELL-04**: Reusable UI primitives (`Button`, `Card`, `Badge`, `SectionHeading`, `VerificationNotice`, `ExternalLink`, `PageHeader`) keep layouts consistent across desktop, tablet, and mobile viewports with zero horizontal overflow (`overflow-x: clip`), readable typography, and `≥ 44px` mobile tap targets.
 
-### Interactive Introduction
+### Interactive Introduction (`/`)
 
-- [ ] **INTRO-01**: First-time visitor on `/` sees a full-screen introduction with a polished static placeholder backdrop (plus an **optional** video slot used only when approved footage is available), top-left DCKAP logo slot, central intro statements, and an immediately visible "Enter the Innovation" / "Skip" button (plus `Escape` dismissal).
-- [ ] **INTRO-02**: Desktop visitor scrolling the introduction experiences the signature **scroll-driven curved dotted SVG path and arrowhead** (SVG `<mask>` reveal, `requestAnimationFrame`-throttled) advancing along the path to reveal new innovation messages.
-- [ ] **INTRO-03**: Mobile visitors and users with `prefers-reduced-motion` receive a simpler, lightweight vertical introduction experience with no video download.
-- [ ] **INTRO-04**: Intro auto-shows once per browser session strictly on `/` (never hijacking deep links), wraps `sessionStorage` safely in `try/catch`, and exposes a **Replay Intro** trigger in the Navbar/Footer.
+- [ ] **INTRO-01**: First-time visitor on `/` sees a full-screen introductory experience with an optional innovation/tech background video (static backdrop when approved footage is unavailable), DCKAP logo top-left, central intro messages, and a skip/enter option.
+- [ ] **INTRO-02**: On desktop, scrolling down moves content horizontally toward the right following a curved, twisted arrow with a dotted SVG route/path (map-route feel), revealing innovation, incubation, and entrepreneurship messages and pointing to an **"Enter the Innovation"** button that navigates to **`/about`**.
+- [ ] **INTRO-03**: Mobile visitors and users with `prefers-reduced-motion` receive a simplified vertical introduction sequence with zero video download.
+- [ ] **INTRO-04**: Intro displays once per browser session (`sessionStorage` wrapped in `try/catch`), redirects returning visitors in the same session cleanly to `/about`, and provides a **Replay Intro** trigger in main site navigation/footer (added in Phase 3 when the intro is implemented).
 
-### Home Page
+### About Us — Main Homepage (`/about`)
 
-- [ ] **HOME-01**: Visitor sees an original startup-incubator Hero section with clear value proposition copy and audience-split CTAs ("Submit Your Idea" and "Get Involved").
-- [ ] **HOME-02**: Visitor sees an About introduction, the DCKAP–GCT–Incubation Centre relationship (using verified info only; starting years hidden behind a flag until confirmed), and a Leadership Message slot (placeholder photo + optional verified LinkedIn link).
-- [ ] **HOME-03**: Visitor can preview Infrastructure, Mentors, Startups & Student Innovations, Incubation Process overview, and Featured Events (including Porikalam '26), with role-based deep links into dedicated pages.
+- [ ] **ABOUT-01**: Hero section presents a meaningful statement/quote with relevant image slot and dual CTAs (**Submit Your Idea** and **Join as a Mentor**), plus a **Why Choose DCKAP Incubation Centre?** section.
+- [ ] **ABOUT-02**: DCKAP company and GCT relationship diagram connects visually to DCKAP Incubation Centre (photos, descriptions, connecting lines, and establishment years only when verified), paired with **Message from Leadership** (approved photo, name, and LinkedIn link).
+- [ ] **ABOUT-03**: Reusable preview sections showcase **Our Ecosystem**, **Featured Startups & Student Innovations**, **Incubation Process Overview**, **Featured Events**, **Submit Your Idea CTA**, and **Get Involved CTA**.
 
-### About Us & Our Ecosystem
+### Our Ecosystem (`/ecosystem`)
 
-- [ ] **ABOUT-01**: Visitor can read the centre introduction, vision and mission, history and milestones timeline (labeled pending verification), DCKAP–GCT relationship, and leadership details on `/about`, with unverified claims clearly marked as placeholders.
-- [ ] **ECO-01**: Visitor can browse the Infrastructure photo gallery on `/ecosystem` with responsive `aspect-ratio` frames and an accessible lightbox modal.
-- [ ] **ECO-02**: Visitor can browse Mentor cards displaying photo (`object-position: top center`), name, designation, and optional verified LinkedIn link.
+- [ ] **ECO-01**: Infrastructure photo gallery arranges images in horizontal and multi-row responsive grids with desktop hover effects; clicking/tapping an image enlarges it in an accessible lightbox modal (does not navigate to another page).
+- [ ] **ECO-02**: Mentor profiles display photographs (`object-position: top center`), names, designations, and LinkedIn links only when verified and approved.
 
-### Startups & Innovations
+### Startups & Innovations (`/startups`)
 
-- [ ] **START-01**: Visitor can browse and filter curated `Incubated Startups` and `Student Projects` (plus domain tags) on `/startups`.
-- [ ] **START-02**: Visitor can open a rich detail modal showing project description, problem statement, solution, team info/photos, facade/click-to-load demo video embed (or link), and an approved-only document download button (`public/documents/`).
+- [ ] **START-01**: Incubated startups display name, logo, introduction, problem addressed, solution, team details, current stage (if approved), and website/social links (if available).
+- [ ] **START-02**: Student innovations display project title, domain, problem statement, proposed solution, description, team members, photographs, and demonstration videos (facade/click-to-load). Includes a **Get Involved** CTA for mentoring, funding, or supporting projects.
 
-### Incubation Process & Events
+### Incubation Process & Events (`/process`, `/events`)
 
-- [ ] **PROC-01**: Visitor can explore all 7 incubation stages (idea submission → initial evaluation → selection → mentorship & guidance → prototype development → testing & validation → further development & growth) via an interactive stepper (vertical timeline on mobile), support info, and accessible FAQ accordion—transparently marked as **pending official DCKAP verification**.
-- [ ] **EVENT-01**: Visitor can view Upcoming and Past events with posters, photos, and guarded registration links on `/events`.
-- [ ] **EVENT-02**: Visitor sees a dedicated featured **Porikalam '26** section linking out safely (`target="_blank" rel="noopener noreferrer"`) to the separate official Porikalam website once its URL is verified.
+- [ ] **PROC-01**: All 7 stages (Idea Submission → Initial Evaluation → Selection → Mentorship & Guidance → Prototype Development → Testing & Validation → Further Development and Growth), support/guidance (once confirmed), FAQs, and **Apply Now** CTA are presented clearly, distinguishing proposed stages from officially confirmed processes.
+- [ ] **EVENT-01**: Events page displays introduction and upcoming events with name, date, venue, description, and guarded registration links.
+- [ ] **EVENT-02**: Dedicated featured **Porikalam '26** section includes official posters, photos, and safe external link (`rel="noopener noreferrer"`) to the official event website when supplied.
 
-### Forms, Submit Your Idea, Get Involved & Contact
+### Forms, Submit Your Idea, Get Involved & Contact (`/submit-idea`, `/get-involved`, `/contact`)
 
-- [ ] **FORM-01**: All forms share a single accessible `useForm` hook, client-side validators, focus-first-error handling, and clear simulation-mode notices; **no personal information is stored (not even in `localStorage`/`sessionStorage`) or transmitted**.
-- [ ] **IDEA-01**: Visitor on `/submit-idea` can view eligibility/guidelines and a preview of the applicant/project UI (local-only file metadata preview), with the **official submission workflow disabled** behind `ideaSubmissionEnabled: false` and a clear DCKAP-approval notice until approved.
-- [ ] **INV-01**: Visitor on `/get-involved` can explore 5 pathways (mentor, industry collaboration, technical/business guidance, sponsorship/funding, contribute to projects) with URL `?track=` pre-selection into a validated collaboration enquiry form that explicitly states submissions are **simulated demonstrations and are not delivered to DCKAP**.
-- [ ] **CONT-01**: Visitor on `/contact` sees official/placeholder contact details, a lazy-loaded Google Maps embed (with fallback link), a validated contact form that explicitly states submissions are **simulated demonstrations and are not delivered to DCKAP**, and verified-only social media links.
+- [ ] **FORM-01**: Accessible `useForm` hook and client-side validators manage validation and focus-first-error handling; **no personal information is stored (not even in `localStorage`/`sessionStorage`) or transmitted** in v1.
+- [ ] **IDEA-01**: `/submit-idea` defines planned structure (introduction, eligibility & guidelines, applicant details, project details, attachments, submission confirmation, approved project presentation/document downloads) and **remains gated/disabled** until DCKAP approves the submission process.
+- [ ] **INV-01**: `/get-involved` covers introduction, become a mentor, industry collaboration, technical & business guidance, sponsorship/funding enquiries, workshops & knowledge sharing, joining relevant project teams, verified-only partners/supporters, and a collaboration enquiry form clearly stating submissions are simulated demonstrations (not delivered to DCKAP).
+- [ ] **CONT-01**: `/contact` displays verified-only official contact info (address, email, phone), map embed (with fallback link), contact form clearly stating submissions are simulated demonstrations (not delivered to DCKAP), and verified official social media links.
 
 ### Testing, Optimization & Launch Readiness
 
-- [ ] **QA-01**: Website passes responsive checks across desktop, tablet, and mobile (`360px`–`1440px`), keyboard navigation/WCAG AA contrast checks, `prefers-reduced-motion` and optional-video intro checks, CSS collision sweep, and hosting-specific SPA hard-refresh verification.
-- [ ] **QA-02**: A placeholder/pending-verification grep checklist and concise DCKAP Asset-Swap Handoff guide document every slot waiting for official DCKAP approval and assets.
+- [ ] **QA-01**: Website passes desktop (`1440px`, `1280px`), laptop/tablet (`1024px`, `768px`), and mobile (`390px`, `360px`) layout audits (zero nav wrapping, zero horizontal overflow, clean responsive drawer), WCAG AA contrast & keyboard checks, `prefers-reduced-motion` and optional-video intro checks, CSS collision sweep, and hosting-specific SPA hard-refresh verification.
+- [ ] **QA-02**: Placeholder/pending-verification grep checklist and concise DCKAP Asset-Swap Handoff guide document every slot waiting for official DCKAP approval and assets.
 
 ## v2 Requirements
 
-Deferred to future release (post-DCKAP approval and asset collection). Tracked but not in the current roadmap.
+Deferred to future release (post-DCKAP approval and asset collection).
 
 ### Live Submissions & Integrations
 
@@ -80,18 +80,15 @@ Deferred to future release (post-DCKAP approval and asset collection). Tracked b
 
 | Feature | Reason |
 |---------|--------|
-| Google Stitch designs or reproducing reference websites | Project requires an original visual identity created from scratch |
+| Separate conventional Home page | Replaced by `/` Interactive Introduction → `/about` Main Homepage flow |
+| Desktop navigation dropdown menus (`Explore` / `Connect`) | Replaced by clean single-line dark pill navigation with all primary links visible |
+| Migrating to Tailwind CSS | Plain modular CSS `@layer` design system is retained |
 | Storing or transmitting personal form data in v1 | Forms are frontend-only simulated demonstrations until DCKAP approves a live workflow |
 | Activating Submit Your Idea as an official submission workflow | Must remain disabled until DCKAP formally approves the submission process |
-| Fabricated DCKAP–GCT relationships, years, leadership, services, stages, or achievements | Institutional accuracy rule requires verified/approved facts or explicit placeholders only |
-| User accounts, login, or admin CMS dashboard | Public informational incubator site does not require auth in v1 |
-| Direct online payments or donations | Sponsorship/funding interest uses enquiry flow only |
-| Heavy animation or CSS frameworks (GSAP, Framer Motion, Tailwind, Bootstrap) | Minimal-dependency React + Vite + plain CSS goal |
-| Every-visit hard-blocking splash screens or mandatory autoplay video | Poor UX/mobile bandwidth; intro is session-gated and video is optional |
+| Fabricated DCKAP–GCT relationships, years, leadership, services, stages, or achievements | Institutional accuracy rule requires verified/approved facts or explicit neutral states only |
+| Direct online payments, user accounts, or admin CMS | Not required for v1 informational incubator site |
 
 ## Traceability
-
-Which phases cover which requirements. Populated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
@@ -106,12 +103,11 @@ Which phases cover which requirements. Populated during roadmap creation.
 | INTRO-02 | Phase 3: Interactive Introduction | Pending |
 | INTRO-03 | Phase 3: Interactive Introduction | Pending |
 | INTRO-04 | Phase 3: Interactive Introduction | Pending |
-| HOME-01 | Phase 4: Homepage | Pending |
-| HOME-02 | Phase 4: Homepage | Pending |
-| HOME-03 | Phase 4: Homepage | Pending |
-| ABOUT-01 | Phase 5: About & Ecosystem | Pending |
-| ECO-01 | Phase 5: About & Ecosystem | Pending |
-| ECO-02 | Phase 5: About & Ecosystem | Pending |
+| ABOUT-01 | Phase 4: About Us — Main Homepage | Pending |
+| ABOUT-02 | Phase 4: About Us — Main Homepage | Pending |
+| ABOUT-03 | Phase 4: About Us — Main Homepage | Pending |
+| ECO-01 | Phase 5: Our Ecosystem | Pending |
+| ECO-02 | Phase 5: Our Ecosystem | Pending |
 | START-01 | Phase 6: Startups & Innovations | Pending |
 | START-02 | Phase 6: Startups & Innovations | Pending |
 | PROC-01 | Phase 7: Process & Events | Pending |
@@ -125,10 +121,10 @@ Which phases cover which requirements. Populated during roadmap creation.
 | QA-02 | Phase 9: Testing & Optimization | Pending |
 
 **Coverage:**
-- v1 requirements: 28 total
-- Mapped to phases: 28
+- v1 requirements: 27 total
+- Mapped to phases: 27
 - Unmapped: 0
 
 ---
 *Requirements defined: 2026-12-21*
-*Last updated: 2026-12-21 after roadmap creation (28/28 v1 requirements mapped)*
+*Last updated: 2026-12-22 after architecture & responsive navigation revision*

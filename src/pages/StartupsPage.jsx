@@ -1,6 +1,6 @@
-import { pageShells } from '../data/placeholders.js';
+import { pageOutlines } from '../data/placeholders.js';
 import { PageShellView } from './PageShellView.jsx';
 
 export default function StartupsPage() {
-  return <PageShellView page={pageShells.startups} />;
+  return <PageShellView page={pageOutlines.startups} />;
 }

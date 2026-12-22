@@ -15,8 +15,8 @@ export default function NotFoundPage() {
       />
       <section className="section">
         <div className="container cluster">
-          <Button to="/" variant="primary">
-            <span>Return Home</span>
+          <Button to="/about" variant="primary">
+            <span>Go to About Us</span>
             <ArrowRightIcon size={16} />
           </Button>
           <Button to="/ecosystem" variant="outline">

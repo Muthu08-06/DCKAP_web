@@ -13,7 +13,7 @@ progress:
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-12-21)
+See: .planning/PROJECT.md (updated 2026-12-22)
 
 **Core value:** Clearly present the DCKAP Incubation Centre's innovation ecosystem and make it easy for students, startups, mentors, and partners to understand the centre, discover opportunities, and connect—without presenting any unverified official facts.
 **Current focus:** Phase 3: Interactive Introduction (ready to plan after Phase 2 review)
@@ -22,8 +22,8 @@ See: .planning/PROJECT.md (updated 2026-12-21)
 
 Phase: 2 of 9 (App Shell) — Complete
 Plan: 1 of 1 in current phase
-Status: Complete (awaiting user review before Phase 3)
-Last activity: 2026-12-21 — Phase 2: App Shell implemented and verified
+Status: Complete (verified; awaiting review before Phase 3)
+Last activity: 2026-12-22 — Revised Phase 2 implemented, verified, and committed
 
 Progress: [██░░░░░░░░] 22%
 
@@ -51,11 +51,10 @@ Progress: [██░░░░░░░░] 22%
 
 ### Decisions
 
-- Primary brand palette locked in `src/styles/tokens.css`: Deep Navy `#142B4A`, Slate Navy `#243B53`, Orange `#F28C28`, White `#FFFFFF`, Light Grey `#E5E7EB`, Charcoal `#17191D`.
-- Verified package versions installed cleanly (`react@19.3.1`, `react-dom@19.3.1`, `react-router@8.5.5`, `vite@8.4.5`, `eslint@10.17.0`).
-- Interactive Introduction video is optional (polished static placeholder backdrop initially); scroll-driven curved dotted SVG path + arrowhead is the signature interaction.
-- Contact and Get Involved forms must explicitly state submissions are simulated demonstrations (zero storage or transmission); Submit Your Idea remains disabled until DCKAP approves the workflow.
-- Institutional accuracy: verified/approved facts only, clearly identified placeholders otherwise.
+- Two distinct experiences: `/` (Interactive Introduction with horizontal curved dotted SVG route → "Enter the Innovation") and `/about` (actual Main Homepage — no separate `HomePage`).
+- Single-line dark ash/charcoal pill navigation (`#17191D`) with white links (no dropdowns) + orange `Join Now` CTA; `public/media/DCKAP.png` + "Incubation Centre" left & footer; `public/media/GCT_logo.png` right; `DCKAP_incubation_logo.png` kept as alternative asset only (not primary).
+- Primary brand palette locked in `src/styles/tokens.css`: `#142B4A`, `#243B53`, `#F28C28`, `#FFFFFF`, `#E5E7EB`, `#17191D`.
+- Verified packages preserved (`react@19.3.1`, `react-dom@19.3.1`, `react-router@8.5.5`, `vite@8.4.5`, `eslint@10.17.0`); no Tailwind or new dependencies.
 
 ### Pending Todos
 
@@ -63,7 +62,7 @@ None yet.
 
 ### Blockers/Concerns
 
-- Official DCKAP & GCT assets (logos, campus/mentor photos, startup profiles, demo videos, Porikalam '26 URL, confirmed starting years, official incubation stages, and form approval) are pending collection; `src/data/` placeholder schema will keep them isolated until verified.
+- Official institutional content (DCKAP–GCT establishment years, leadership photo/details/LinkedIn, mentor/startup/event profiles, Porikalam '26 URL, official contact info/social URLs, approved submission workflow) pending collection.
 
 ## Deferred Items
 
@@ -73,6 +72,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-12-21 23:35
-Stopped at: Phase 2: App Shell completed & committed (awaiting review before Phase 3)
+Last session: 2026-12-22 11:36
+Stopped at: Revised Phase 2: App Shell completed & verified (awaiting review before Phase 3)
 Resume file: None

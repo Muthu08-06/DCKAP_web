@@ -3,7 +3,7 @@ import { Link, NavLink, useLocation } from 'react-router';
 import { primaryCta, primaryNavigation } from '../../data/navigation.js';
 import { siteConfig } from '../../data/siteConfig.js';
 import { Button } from '../ui/Button.jsx';
-import { ChevronDownIcon, CloseIcon, MenuIcon } from '../ui/Icons.jsx';
+import { CloseIcon, MenuIcon } from '../ui/Icons.jsx';
 import './Navbar.css';
 
 const FOCUSABLE_SELECTOR = [
@@ -17,58 +17,27 @@ const FOCUSABLE_SELECTOR = [
 
 export function Navbar() {
   const { pathname } = useLocation();
-  const [openGroupId, setOpenGroupId] = useState(null);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [prevPathname, setPrevPathname] = useState(pathname);
 
-  // Close menus automatically when route changes (no cascading effect)
+  // Close mobile/tablet drawer automatically on route change without cascading effects
   if (prevPathname !== pathname) {
     setPrevPathname(pathname);
-    setOpenGroupId(null);
     setIsDrawerOpen(false);
   }
 
-  const navRef = useRef(null);
   const menuButtonRef = useRef(null);
   const closeButtonRef = useRef(null);
   const drawerRef = useRef(null);
-  const groupButtonRefs = useRef({});
   const wasDrawerOpenRef = useRef(false);
 
-  // Close desktop dropdown on outside click or Escape
-  useEffect(() => {
-    if (!openGroupId) return undefined;
-
-    function handlePointerDown(event) {
-      if (navRef.current && !navRef.current.contains(event.target)) {
-        setOpenGroupId(null);
-      }
-    }
-
-    function handleKeyDown(event) {
-      if (event.key === 'Escape') {
-        const trigger = groupButtonRefs.current[openGroupId];
-        setOpenGroupId(null);
-        trigger?.focus();
-      }
-    }
-
-    document.addEventListener('pointerdown', handlePointerDown);
-    document.addEventListener('keydown', handleKeyDown);
-    return () => {
-      document.removeEventListener('pointerdown', handlePointerDown);
-      document.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [openGroupId]);
-
-  // Accessible mobile drawer: scroll lock, focus move/restore, Escape, and Tab trap
+  // Accessible mobile/tablet drawer: focus move/restore, Escape, Tab trap, body scroll lock
   useEffect(() => {
     if (isDrawerOpen) {
       wasDrawerOpenRef.current = true;
       const previousOverflow = document.body.style.overflow;
       document.body.style.overflow = 'hidden';
 
-      // Move focus into the drawer once rendered
       const rafId = window.requestAnimationFrame(() => {
         closeButtonRef.current?.focus();
       });
@@ -114,113 +83,94 @@ export function Navbar() {
     return undefined;
   }, [isDrawerOpen]);
 
-  function isGroupActive(group) {
-    return group.items.some((item) => item.to === pathname);
-  }
-
   return (
     <header className="navbar">
-      <div className="container navbar__inner">
+      <div className="navbar__inner">
         <Link
-          to="/"
+          to="/about"
           className="navbar__brand"
-          aria-label={`${siteConfig.siteName} — Home`}
+          aria-label={`${siteConfig.siteName} — Main Page`}
         >
-          <span className="navbar__logo-slot navbar__logo-slot--accent">
-            DCKAP
-          </span>
-          <span className="navbar__logo-divider" aria-hidden="true" />
-          <span className="navbar__logo-slot">
-            {siteConfig.institutionShort}
+          <img
+            src={siteConfig.logos.dckap.src}
+            alt={siteConfig.logos.dckap.alt}
+            width={siteConfig.logos.dckap.width}
+            height={siteConfig.logos.dckap.height}
+            className="navbar__dckap-logo"
+          />
+          <span className="navbar__brand-divider" aria-hidden="true" />
+          <span className="navbar__brand-label">
+            {siteConfig.brandSubtitle}
           </span>
         </Link>
 
-        <nav
-          ref={navRef}
-          className="navbar__desktop"
-          aria-label="Primary navigation"
-        >
-          <ul className="navbar__list">
-            {primaryNavigation.map((entry) => {
-              if (entry.type === 'link') {
-                return (
-                  <li key={entry.id} className="navbar__item">
-                    <NavLink
-                      to={entry.to}
-                      end={entry.to === '/'}
-                      className={({ isActive }) =>
-                        `navbar__link ${isActive ? 'navbar__link--active' : ''}`.trim()
-                      }
-                    >
-                      {entry.label}
-                    </NavLink>
-                  </li>
-                );
-              }
-
-              const isOpen = openGroupId === entry.id;
-              const active = isGroupActive(entry);
-              const menuId = `nav-group-${entry.id}`;
-
-              return (
-                <li key={entry.id} className="navbar__item">
-                  <button
-                    ref={(el) => {
-                      groupButtonRefs.current[entry.id] = el;
-                    }}
-                    type="button"
-                    className={`navbar__group-btn ${active ? 'navbar__group-btn--active' : ''}`.trim()}
-                    aria-expanded={isOpen}
-                    aria-controls={menuId}
-                    onClick={() => setOpenGroupId(isOpen ? null : entry.id)}
+        <nav className="navbar__desktop" aria-label="Primary navigation">
+          <div className="navbar__pill">
+            <ul className="navbar__list">
+              {primaryNavigation.map((item) => (
+                <li key={item.id}>
+                  <NavLink
+                    to={item.to}
+                    className={({ isActive }) =>
+                      `navbar__link ${isActive ? 'navbar__link--active' : ''}`.trim()
+                    }
                   >
-                    <span>{entry.label}</span>
-                    <ChevronDownIcon className="navbar__chevron" size={16} />
-                  </button>
-
-                  {isOpen ? (
-                    <ul id={menuId} className="navbar__dropdown">
-                      {entry.items.map((item) => (
-                        <li key={item.to}>
-                          <NavLink
-                            to={item.to}
-                            className={({ isActive }) =>
-                              `navbar__dropdown-link ${isActive ? 'navbar__dropdown-link--active' : ''}`.trim()
-                            }
-                            onClick={() => setOpenGroupId(null)}
-                          >
-                            <span className="navbar__dropdown-title">
-                              {item.label}
-                            </span>
-                            <span className="navbar__dropdown-desc">
-                              {item.description}
-                            </span>
-                          </NavLink>
-                        </li>
-                      ))}
-                    </ul>
-                  ) : null}
+                    {item.label}
+                  </NavLink>
                 </li>
-              );
-            })}
-          </ul>
+              ))}
+            </ul>
+            <Button
+              to={primaryCta.to}
+              variant="primary"
+              className="navbar__join-cta"
+            >
+              {primaryCta.label}
+            </Button>
+          </div>
         </nav>
 
-        <Button to={primaryCta.to} variant="primary" size="sm" className="navbar__cta">
-          {primaryCta.label}
-        </Button>
+        <div className="navbar__right">
+          {siteConfig.gctWebsiteUrl ? (
+            <a
+              href={siteConfig.gctWebsiteUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="navbar__gct-slot"
+              aria-label={`${siteConfig.institutionName} official website`}
+            >
+              <img
+                src={siteConfig.logos.gct.src}
+                alt={siteConfig.logos.gct.alt}
+                width={siteConfig.logos.gct.width}
+                height={siteConfig.logos.gct.height}
+                className="navbar__gct-logo"
+              />
+            </a>
+          ) : (
+            <span className="navbar__gct-slot">
+              <img
+                src={siteConfig.logos.gct.src}
+                alt={siteConfig.logos.gct.alt}
+                width={siteConfig.logos.gct.width}
+                height={siteConfig.logos.gct.height}
+                className="navbar__gct-logo"
+              />
+            </span>
+          )}
 
-        <button
-          ref={menuButtonRef}
-          type="button"
-          className="navbar__toggle"
-          aria-label="Open navigation menu"
-          aria-expanded={isDrawerOpen}
-          aria-controls="mobile-nav-drawer"
-          onClick={() => setIsDrawerOpen(true)}
-        >
-          <MenuIcon size={24} />
-        </button>
+          <button
+            ref={menuButtonRef}
+            type="button"
+            className="navbar__toggle"
+            aria-label="Open navigation menu"
+            aria-expanded={isDrawerOpen}
+            aria-controls="mobile-nav-drawer"
+            onClick={() => setIsDrawerOpen(true)}
+          >
+            <MenuIcon size={24} />
+          </button>
+        </div>
       </div>
 
       {isDrawerOpen ? (
@@ -239,9 +189,18 @@ export function Navbar() {
             aria-label="Navigation menu"
           >
             <div className="navbar__drawer-header">
-              <span className="navbar__drawer-title">
-                {siteConfig.shortName}
-              </span>
+              <div className="navbar__drawer-brand">
+                <img
+                  src={siteConfig.logos.dckap.src}
+                  alt={siteConfig.logos.dckap.alt}
+                  width={siteConfig.logos.dckap.width}
+                  height={siteConfig.logos.dckap.height}
+                  className="navbar__drawer-logo"
+                />
+                <span className="navbar__brand-label">
+                  {siteConfig.brandSubtitle}
+                </span>
+              </div>
               <button
                 ref={closeButtonRef}
                 type="button"
@@ -254,45 +213,21 @@ export function Navbar() {
             </div>
 
             <nav className="navbar__drawer-body" aria-label="Mobile navigation">
-              {primaryNavigation.map((entry) => {
-                if (entry.type === 'link') {
-                  return (
-                    <div key={entry.id}>
-                      <NavLink
-                        to={entry.to}
-                        end={entry.to === '/'}
-                        className={({ isActive }) =>
-                          `navbar__drawer-link ${isActive ? 'navbar__drawer-link--active' : ''}`.trim()
-                        }
-                        onClick={() => setIsDrawerOpen(false)}
-                      >
-                        {entry.label}
-                      </NavLink>
-                    </div>
-                  );
-                }
-
-                return (
-                  <div key={entry.id}>
-                    <p className="navbar__drawer-group-label">{entry.label}</p>
-                    <ul className="navbar__drawer-list">
-                      {entry.items.map((item) => (
-                        <li key={item.to}>
-                          <NavLink
-                            to={item.to}
-                            className={({ isActive }) =>
-                              `navbar__drawer-link ${isActive ? 'navbar__drawer-link--active' : ''}`.trim()
-                            }
-                            onClick={() => setIsDrawerOpen(false)}
-                          >
-                            {item.label}
-                          </NavLink>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                );
-              })}
+              <ul className="navbar__drawer-list">
+                {primaryNavigation.map((item) => (
+                  <li key={item.id}>
+                    <NavLink
+                      to={item.to}
+                      className={({ isActive }) =>
+                        `navbar__drawer-link ${isActive ? 'navbar__drawer-link--active' : ''}`.trim()
+                      }
+                      onClick={() => setIsDrawerOpen(false)}
+                    >
+                      {item.label}
+                    </NavLink>
+                  </li>
+                ))}
+              </ul>
             </nav>
 
             <div className="navbar__drawer-footer">
