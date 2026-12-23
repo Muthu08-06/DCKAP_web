@@ -15,7 +15,7 @@ export const primaryNavigation = [
 
 export const primaryCta = {
   label: 'Join Now',
-  to: '/get-involved',
+  to: '/submit-idea',
 };
 
 export const footerNavigation = [

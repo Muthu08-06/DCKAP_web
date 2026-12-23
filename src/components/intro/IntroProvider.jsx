@@ -1,7 +1,6 @@
 import { useCallback, useState } from 'react';
 import { INTRO_STORAGE_KEY, IntroContext } from '../../hooks/introContext.js';
 import {
-  safeSessionGet,
   safeSessionRemove,
   safeSessionSet,
 } from '../../utils/storage.js';
@@ -17,7 +16,7 @@ export function IntroProvider({
 }) {
   const [isIntroVisible, setIsIntroVisible] = useState(() => {
     if (!enabled || !shouldShowOnInitialPath) return false;
-    return safeSessionGet(INTRO_STORAGE_KEY) !== 'true';
+    return true;
   });
 
   const enterSite = useCallback(() => {

@@ -1,0 +1,228 @@
+@layer components {
+  .intro-exp {
+    position: relative;
+    min-height: 100vh;
+    min-height: 100svh;
+    width: 100%;
+    background-color: var(--color-navy-dark);
+    color: var(--color-white);
+    overflow-x: clip;
+  }
+
+  /* Fixed cinematic backdrop layers with smooth crossfades */
+  .intro-exp__backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+    background-color: var(--color-navy-dark);
+  }
+
+  .intro-exp__layer {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 720ms var(--ease-standard);
+    will-change: opacity;
+  }
+
+  .intro-exp__layer--active {
+    opacity: 1;
+  }
+
+  .intro-exp__media {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    display: block;
+  }
+
+  /* Stage 2: temporary atmospheric navy gradient + subtle dot grid (no stock image) */
+  .intro-exp__layer--stage2 {
+    background:
+      radial-gradient(circle at 68% 34%, rgba(36, 59, 83, 0.95) 0%, rgba(20, 43, 74, 0.98) 50%, rgba(14, 30, 52, 1) 100%);
+  }
+
+  .intro-exp__layer--stage2::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(rgba(255, 255, 255, 0.12) 1px, transparent 1px);
+    background-size: 32px 32px;
+    opacity: 0.35;
+  }
+
+  /* Final stage: deep navy with subtle orange glow near the CTA */
+  .intro-exp__layer--finale {
+    background:
+      radial-gradient(circle at 76% 52%, rgba(242, 140, 40, 0.24) 0%, rgba(20, 43, 74, 0.15) 38%, rgba(14, 30, 52, 1) 74%),
+      linear-gradient(135deg, #0E1E34 0%, #142B4A 58%, #17191D 100%);
+  }
+
+  /* Subtle dark overlay keeping photographs visible while ensuring crisp AA text contrast */
+  .intro-exp__scrim {
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(
+        180deg,
+        rgba(14, 30, 52, 0.54) 0%,
+        rgba(14, 30, 52, 0.44) 50%,
+        rgba(13, 15, 18, 0.68) 100%
+      );
+  }
+
+  /* Minimal fixed top bar: DCKAP brand left + Skip Intro right */
+  .intro-exp__topbar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: calc(var(--z-intro) + 1);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding: clamp(0.875rem, 2.5vw, 1.5rem) clamp(1rem, 3vw, 2.25rem);
+    pointer-events: none;
+  }
+
+  .intro-exp__brand,
+  .intro-exp__skip {
+    pointer-events: auto;
+  }
+
+  .intro-exp__brand {
+    display: inline-flex;
+    align-items: center;
+    gap: clamp(0.625rem, 1.5vw, 1rem);
+    padding: 0.5rem 1rem;
+    background-color: rgba(255, 255, 255, 0.97);
+    border: 1px solid rgba(255, 255, 255, 0.85);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-lg);
+  }
+
+  .intro-exp__logo {
+    display: block;
+    height: clamp(2.875rem, 5.5vw, 4.25rem);
+    width: auto;
+    object-fit: contain;
+  }
+
+  .intro-exp__divider {
+    width: 1px;
+    height: clamp(2.25rem, 4.5vw, 3.375rem);
+    background-color: var(--color-light-grey);
+    flex-shrink: 0;
+  }
+
+  .intro-exp__gct-logo {
+    display: block;
+    height: clamp(2.625rem, 5vw, 4rem);
+    width: auto;
+    object-fit: contain;
+  }
+
+  .intro-exp__skip {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 2.75rem;
+    padding: 0.5625rem 1.125rem;
+    border-radius: var(--radius-pill);
+    background-color: rgba(23, 25, 29, 0.72);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    color: var(--color-white);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-semibold);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    transition:
+      background-color var(--duration-fast) var(--ease-standard),
+      border-color var(--duration-fast) var(--ease-standard);
+  }
+
+  .intro-exp__skip:hover {
+    background-color: var(--color-charcoal);
+    border-color: var(--color-orange);
+  }
+
+  /* Bottom-centre mouse scroll indicator */
+  .intro-exp__scroll-cue {
+    position: fixed;
+    left: 50%;
+    bottom: clamp(1.25rem, 3.5vh, 2.25rem);
+    transform: translateX(-50%);
+    z-index: calc(var(--z-intro) + 1);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    color: rgba(255, 255, 255, 0.9);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--duration-base) var(--ease-standard);
+    text-shadow: 0 2px 12px rgba(13, 15, 18, 0.65);
+  }
+
+  .intro-exp__scroll-cue--visible {
+    opacity: 1;
+  }
+
+  .intro-exp__mouse-icon {
+    filter: drop-shadow(0 2px 8px rgba(13, 15, 18, 0.5));
+  }
+
+  .intro-exp__mouse-wheel {
+    animation: introMouseWheel 1.8s var(--ease-standard) infinite;
+  }
+
+  .intro-exp__scroll-label {
+    font-size: 0.7rem;
+    font-weight: var(--weight-bold);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--color-white);
+  }
+
+  @keyframes introMouseWheel {
+    0% {
+      transform: translateY(0);
+      opacity: 1;
+    }
+    70% {
+      transform: translateY(10px);
+      opacity: 0;
+    }
+    100% {
+      transform: translateY(0);
+      opacity: 0;
+    }
+  }
+
+  .intro-exp__content {
+    position: relative;
+    z-index: 1;
+  }
+
+  @media (min-width: 1024px) {
+    .intro-exp__logo {
+      height: 4.5rem;
+    }
+
+    .intro-exp__gct-logo {
+      height: 4.125rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .intro-exp__mouse-wheel {
+      animation: none;
+      transform: none;
+      opacity: 1;
+    }
+  }
+}

@@ -1,0 +1,337 @@
+@layer components {
+  .history {
+    position: relative;
+    background-color: var(--color-surface-muted);
+    padding-top: clamp(var(--space-10), 4vw, var(--space-16));
+    padding-bottom: clamp(var(--space-16), 7vw, var(--space-24));
+    overflow-x: clip;
+  }
+
+  .history__heading-wrap {
+    position: relative;
+    z-index: 2;
+    text-align: center;
+    padding-top: clamp(1rem, 2.5vw, 1.75rem);
+    margin-bottom: clamp(var(--space-5), 2.5vw, var(--space-8));
+  }
+
+  .history__heading {
+    display: inline-block;
+    font-size: clamp(2.5rem, 6vw, 4.75rem);
+    font-weight: var(--weight-bold);
+    letter-spacing: 0.08em;
+    color: var(--color-orange);
+    line-height: 1;
+    transition: color 300ms var(--ease-standard);
+  }
+
+  .history--released .history__heading {
+    color: var(--color-orange);
+  }
+
+  .history__impact {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 1rem;
+    height: 1rem;
+    border-radius: 50%;
+    border: 2px solid var(--color-orange);
+    transform: translate(-50%, -50%) scale(0.4);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .history--arrived .history__impact {
+    animation: historyImpact 900ms var(--ease-standard) 1 forwards;
+  }
+
+  @keyframes historyImpact {
+    0% {
+      opacity: 0.9;
+      transform: translate(-50%, -50%) scale(0.4);
+    }
+    100% {
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(5.5);
+    }
+  }
+
+  /* Continuous scroll container — naturally scrollable, never locks user */
+  .history__stage {
+    position: relative;
+    width: 100%;
+    max-width: 90rem;
+    margin-inline: auto;
+    padding-inline: clamp(0.75rem, 2.5vw, 2rem);
+    padding-top: clamp(1.5rem, 3vw, 2.5rem);
+    padding-bottom: clamp(2rem, 4vw, 3.5rem);
+  }
+
+  /*
+   * Single transforming navy-blue rounded rectangle with thin orange border.
+   * Starts enclosing DCKAP & GCT; as the user scrolls, its top flows downward
+   * and its sides narrow smoothly until it frames ONLY the DCKAP Incubation Centre.
+   */
+  .history__frame {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: calc(100% - clamp(1.5rem, 5vw, 4rem));
+    height: 62%;
+    max-width: 86rem;
+    transform: translate3d(-50%, 0, 0);
+    background:
+      radial-gradient(circle at 50% 80%, rgba(242, 140, 40, 0.14) 0%, transparent 55%),
+      var(--color-deep-navy);
+    border: 1.5px solid var(--color-orange);
+    border-radius: clamp(1.5rem, 3vw, 2.5rem);
+    box-shadow: 0 28px 64px rgba(20, 43, 74, 0.24);
+    z-index: 0;
+    will-change: transform, width, height, border-radius;
+    pointer-events: none;
+  }
+
+  /* Upper origins: LARGE card-free DCKAP & GCT directly inside the initial frame */
+  .history__origins {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: clamp(2rem, 4vw, 4rem);
+    padding: clamp(1.25rem, 3vw, 2.75rem) clamp(1rem, 3vw, 3rem);
+    align-items: start;
+  }
+
+  .history__org {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    will-change: transform, opacity;
+  }
+
+  .history__org-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    flex-wrap: wrap;
+  }
+
+  .history__logo-box {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.45rem 0.9rem;
+    background-color: var(--color-white);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .history__logo {
+    display: block;
+    max-height: 2.25rem;
+    width: auto;
+    object-fit: contain;
+  }
+
+  .history__logo--tall {
+    max-height: 3rem;
+  }
+
+  .history__year {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.3rem 0.85rem;
+    border-radius: var(--radius-pill);
+    background-color: var(--color-orange);
+    color: var(--color-deep-navy);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-bold);
+    letter-spacing: 0.04em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .history__org-media {
+    width: 100%;
+    aspect-ratio: 16 / 9.5;
+    border-radius: var(--radius-xl);
+    overflow: hidden;
+    box-shadow: var(--shadow-lg);
+  }
+
+  .history__org-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .history__org-title {
+    font-size: clamp(1.375rem, 2vw, 1.85rem);
+    color: var(--color-white);
+    transition: color 300ms var(--ease-standard);
+  }
+
+  .history__org-desc {
+    font-size: var(--text-base);
+    line-height: 1.6;
+    color: var(--color-text-inverse-muted);
+    transition: color 300ms var(--ease-standard);
+  }
+
+  /* When the frame has released DCKAP & GCT onto the light grey background */
+  .history--released .history__org-title {
+    color: var(--color-deep-navy);
+  }
+
+  .history--released .history__org-desc {
+    color: var(--color-text-muted);
+  }
+
+  /* Independent converging orange arrows SVG */
+  .history__bridge {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    max-width: 58rem;
+    height: clamp(8rem, 18vh, 13.5rem);
+    margin-inline: auto;
+    margin-top: clamp(0.5rem, 1.5vw, 1rem);
+  }
+
+  .history__svg {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  .history__spark-core {
+    fill: var(--color-orange);
+    filter: drop-shadow(0 0 16px rgba(242, 140, 40, 0.95));
+  }
+
+  .history__spark-ring {
+    fill: none;
+    stroke: var(--color-orange);
+    stroke-width: 2.5;
+  }
+
+  /* Large prominent DCKAP Incubation Centre reveal emerging from the meeting dot */
+  .history__outcome-wrap {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    justify-content: center;
+    padding-top: var(--space-3);
+  }
+
+  .history__outcome {
+    width: 100%;
+    max-width: 60rem;
+    min-height: clamp(20rem, 48svh, 30rem);
+    background-color: var(--color-white);
+    border: 1px solid var(--color-light-grey);
+    border-radius: clamp(1.25rem, 2.5vw, 2rem);
+    padding: clamp(1.5rem, 4vw, 3rem);
+    box-shadow: 0 24px 60px rgba(13, 15, 18, 0.28);
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: clamp(1.5rem, 3vw, 2.5rem);
+    align-items: center;
+    transform-origin: top center;
+    will-change: transform, opacity;
+  }
+
+  .history__outcome-logo {
+    height: clamp(3rem, 5.5vw, 4.25rem);
+    width: auto;
+    object-fit: contain;
+    display: block;
+    margin-bottom: var(--space-4);
+  }
+
+  .history__outcome-title {
+    font-size: clamp(1.75rem, 3vw, 2.65rem);
+    color: var(--color-deep-navy);
+    line-height: 1.12;
+  }
+
+  .history__outcome-est {
+    display: inline-flex;
+    align-items: center;
+    margin-top: var(--space-3);
+    padding: 0.35rem 1rem;
+    border-radius: var(--radius-pill);
+    background-color: var(--color-orange);
+    color: var(--color-deep-navy);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-bold);
+    letter-spacing: 0.05em;
+  }
+
+  .history__outcome-desc {
+    margin-top: var(--space-4);
+    font-size: var(--text-lg);
+    line-height: 1.6;
+    color: var(--color-text-muted);
+    max-width: 44ch;
+  }
+
+  .history__outcome-media {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    border-radius: var(--radius-xl);
+    overflow: hidden;
+    box-shadow: var(--shadow-md);
+  }
+
+  .history__outcome-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  @media (min-width: 768px) {
+    .history__origins {
+      grid-template-columns: 1fr 1fr;
+      gap: clamp(2.25rem, 4vw, 4.5rem);
+    }
+
+    .history__outcome {
+      grid-template-columns: 1.15fr 0.85fr;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .history__heading {
+      color: var(--color-deep-navy);
+    }
+
+    .history__frame {
+      display: none;
+    }
+
+    .history__org-title {
+      color: var(--color-deep-navy);
+    }
+
+    .history__org-desc {
+      color: var(--color-text-muted);
+    }
+
+    .history__outcome-wrap {
+      padding: var(--space-4);
+      border-radius: var(--radius-xl);
+      background-color: var(--color-deep-navy);
+      border: 1.5px solid var(--color-orange);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .history__impact {
+      animation: none;
+    }
+  }
+}

@@ -1,0 +1,79 @@
+@layer components {
+  .scroll-rail {
+    display: none;
+  }
+
+  @media (min-width: 1200px) {
+    .scroll-rail {
+      position: fixed;
+      right: 1.25rem;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: var(--z-sticky);
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+      padding: 0.75rem 0.625rem;
+      background-color: rgba(23, 25, 29, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: var(--radius-xl);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .scroll-rail__track {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 0.125rem;
+      padding-left: 0.75rem;
+    }
+
+    .scroll-rail__line {
+      position: absolute;
+      left: 0;
+      top: 0.5rem;
+      bottom: 0.5rem;
+      width: 2px;
+      border-radius: var(--radius-pill);
+      background-color: rgba(255, 255, 255, 0.18);
+      overflow: hidden;
+    }
+
+    .scroll-rail__fill {
+      width: 100%;
+      height: 100%;
+      background-color: var(--color-orange);
+      transform-origin: top center;
+      transform: scaleY(0);
+      transition: transform 120ms linear;
+    }
+
+    .scroll-rail__link {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.3rem 0.5rem;
+      border-radius: var(--radius-md);
+      font-size: 0.7rem;
+      font-weight: var(--weight-medium);
+      letter-spacing: 0.02em;
+      color: rgba(255, 255, 255, 0.68);
+      white-space: nowrap;
+      transition:
+        color var(--duration-fast) var(--ease-standard),
+        background-color var(--duration-fast) var(--ease-standard);
+    }
+
+    .scroll-rail__link:hover {
+      color: var(--color-white);
+      background-color: rgba(255, 255, 255, 0.08);
+    }
+
+    .scroll-rail__link--active {
+      color: var(--color-orange);
+      font-weight: var(--weight-bold);
+      background-color: rgba(242, 140, 40, 0.12);
+    }
+  }
+}

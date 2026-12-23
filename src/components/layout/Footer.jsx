@@ -25,12 +25,8 @@ export function Footer() {
                 height={siteConfig.logos.dckap.height}
                 className="footer__dckap-logo"
               />
-              <span className="footer__brand-divider" aria-hidden="true" />
-              <span className="footer__brand-label">
-                {siteConfig.brandSubtitle}
-              </span>
+              <span className="footer__brand-label">INCUBATION CENTER</span>
             </Link>
-            <p className="footer__brand-intro">{siteConfig.oneLineIntro}</p>
           </div>
 
           {footerNavigation.map((group) => (
@@ -62,15 +58,15 @@ export function Footer() {
                   {phone}
                 </a>
               ) : null}
-              {siteConfig.gctWebsiteUrl ? (
-                <ExternalLink href={siteConfig.gctWebsiteUrl} className="footer__link">
-                  GCT Coimbatore Website
-                </ExternalLink>
-              ) : (
-                <p className="footer__meta-note">
-                  Official GCT website and contact details will be linked once verified.
-                </p>
-              )}
+              <ExternalLink href={siteConfig.gctWebsiteUrl} className="footer__link">
+                GCT Coimbatore
+              </ExternalLink>
+              <ExternalLink href={siteConfig.dckapWebsiteUrl} className="footer__link">
+                DCKAP
+              </ExternalLink>
+              <ExternalLink href={siteConfig.porikkalamWebsiteUrl} className="footer__link">
+                PORIKKALAM ’26
+              </ExternalLink>
               {verifiedSocials.length > 0 ? (
                 <ul className="footer__list mt-2">
                   {verifiedSocials.map((item) => (

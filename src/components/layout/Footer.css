@@ -15,30 +15,25 @@
 
   .footer__brand-badge {
     display: inline-flex;
+    flex-direction: column;
     align-items: center;
-    gap: var(--space-2);
-    padding: var(--space-2) var(--space-3);
+    gap: 0.25rem;
+    padding: 0.625rem 1rem;
     background-color: var(--color-white);
     border-radius: var(--radius-md);
   }
 
   .footer__dckap-logo {
     display: block;
-    height: 1.75rem;
+    height: 1.85rem;
     width: auto;
     object-fit: contain;
-  }
-
-  .footer__brand-divider {
-    width: 1px;
-    height: 1.375rem;
-    background-color: var(--color-light-grey);
   }
 
   .footer__brand-label {
     font-size: 0.72rem;
     font-weight: var(--weight-bold);
-    letter-spacing: 0.04em;
+    letter-spacing: 0.14em;
     text-transform: uppercase;
     color: var(--color-deep-navy);
     white-space: nowrap;

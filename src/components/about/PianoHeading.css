@@ -1,0 +1,50 @@
+@layer components {
+  .piano-heading {
+    font-size: clamp(2.125rem, 4.4vw, 3.85rem);
+    line-height: 1.08;
+    letter-spacing: -0.025em;
+    color: var(--color-deep-navy);
+    cursor: default;
+    display: inline-block;
+  }
+
+  .piano-heading__char {
+    display: inline-block;
+    transition:
+      transform 260ms var(--ease-standard),
+      color 260ms var(--ease-standard);
+    will-change: transform;
+  }
+
+  .piano-heading__char--space {
+    width: 0.28em;
+  }
+
+  .piano-heading:hover .piano-heading__char,
+  .piano-heading:focus-visible .piano-heading__char {
+    animation: pianoKeyWave 620ms var(--ease-standard) both;
+    animation-delay: calc(var(--char-index) * 26ms);
+  }
+
+  @keyframes pianoKeyWave {
+    0% {
+      transform: translateY(0);
+      color: var(--color-deep-navy);
+    }
+    40% {
+      transform: translateY(-0.24em);
+      color: var(--color-orange);
+    }
+    100% {
+      transform: translateY(0);
+      color: var(--color-deep-navy);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .piano-heading:hover .piano-heading__char,
+    .piano-heading:focus-visible .piano-heading__char {
+      animation: none;
+    }
+  }
+}

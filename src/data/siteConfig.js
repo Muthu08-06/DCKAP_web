@@ -8,8 +8,10 @@ export const siteConfig = {
     'Supporting student innovators, startups, and industry collaboration at Government College of Technology, Coimbatore.',
   institutionName: 'Government College of Technology (GCT), Coimbatore',
   institutionShort: 'GCT',
-  gctWebsiteUrl: null,
-  gctWebsiteStatus: 'pending-verification',
+  gctWebsiteUrl: 'https://gct.ac.in/',
+  gctWebsiteStatus: 'verified',
+  dckapWebsiteUrl: 'https://www.dckap.com/',
+  porikkalamWebsiteUrl: 'https://www.porikkalam.com/',
   logos: {
     dckap: {
       src: `${BASE}media/DCKAP.png`,
@@ -30,7 +32,7 @@ export const siteConfig = {
     ideaSubmissionEnabled: false,
     showOfficialLogos: true,
     showVerificationBadges: false,
-    introVideoSrc: null,
+    introVideoSrc: `${BASE}intro/intro-background.mp4`,
   },
   contactInfo: {
     address: 'Government College of Technology (GCT), Coimbatore, Tamil Nadu',

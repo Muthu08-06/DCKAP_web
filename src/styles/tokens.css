@@ -76,9 +76,9 @@
     --space-24: 6rem;     /* 96px */
 
     /* Layout Dimensions */
-    --container-max: 1200px;
-    --container-narrow: 840px;
-    --container-padding: clamp(1rem, 3vw, 2rem);
+    --container-max: 1440px;
+    --container-narrow: 920px;
+    --container-padding: clamp(1rem, 2.2vw, 2.25rem);
     --header-height: 4.5rem;
 
     /* Border Radius */
