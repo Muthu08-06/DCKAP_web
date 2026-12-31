@@ -1,169 +1,324 @@
+import { useEffect, useState } from 'react';
 import { Button } from '../components/ui/Button.jsx';
-import { ExternalLink } from '../components/ui/ExternalLink.jsx';
 import { ArrowRightIcon } from '../components/ui/Icons.jsx';
 import { Reveal } from '../components/ui/Reveal.jsx';
 import { SectionHeading } from '../components/ui/SectionHeading.jsx';
 import { eventsData } from '../data/events.js';
 import { useDocumentTitle } from '../hooks/useDocumentTitle.js';
+import { isSupabaseConfigured, listPublishedRows } from '../lib/supabase.js';
 import './EventsPage.css';
+
+function isVideoUrl(url) {
+  return /\.(mp4|webm|ogg|mov|m4v)(\?|$)/i.test(String(url || ''));
+}
+
+function normalizeImages(raw) {
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .map((item) => {
+      if (typeof item === 'string' && item.trim()) {
+        return { src: item.trim(), type: isVideoUrl(item) ? 'video' : 'image' };
+      }
+      const src = item?.src || item?.url || '';
+      if (!src) return null;
+      return {
+        src,
+        type: item?.type === 'video' || isVideoUrl(src) ? 'video' : 'image',
+      };
+    })
+    .filter(Boolean);
+}
+
+function ActivityGallery({ photos, title }) {
+  const [activeIndex, setActiveIndex] = useState(null);
+
+  if (!photos || photos.length === 0) return null;
+
+  return (
+    <div
+      className={`activity-gallery ${activeIndex !== null ? 'activity-gallery--active' : ''}`.trim()}
+      onMouseLeave={() => setActiveIndex(null)}
+    >
+      {photos.map((photo, idx) => {
+        const isActive = activeIndex === idx;
+        const handleTap = () => {
+          setActiveIndex((prev) => (prev === idx ? null : idx));
+        };
+
+        return (
+          <div
+            key={`${photo.src}-${idx}`}
+            className={`activity-gallery__item ${isActive ? 'activity-gallery__item--expanded' : ''}`.trim()}
+            onMouseEnter={() => setActiveIndex(idx)}
+            onClick={handleTap}
+            role="button"
+            tabIndex={0}
+            aria-label={`${title} media ${idx + 1}`}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                handleTap();
+              }
+            }}
+          >
+            {photo.type === 'video' ? (
+              <video
+                src={photo.src}
+                controls
+                playsInline
+                preload="metadata"
+                className="activity-gallery__media"
+              />
+            ) : (
+              <img
+                src={photo.src}
+                alt={`${title} photograph ${idx + 1}`}
+                className="activity-gallery__media"
+                loading="lazy"
+              />
+            )}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+function FeaturedEventCard({ event, headingId }) {
+  const heroMedia = event.heroImage || null;
+
+  return (
+    <Reveal variant="scale-in">
+      <article className="event-feature mt-6">
+        <div className="event-feature__top">
+          <div className="event-feature__body">
+            {event.statusLabel ? (
+              <span className="event-feature__status">{event.statusLabel}</span>
+            ) : null}
+            <div>
+              {event.tamilTitle ? (
+                <p className="event-feature__tamil">{event.tamilTitle}</p>
+              ) : null}
+              <h2 id={headingId} className="event-feature__title">
+                {event.title}
+              </h2>
+            </div>
+            {event.lead ? (
+              <p className="event-feature__lead">{event.lead}</p>
+            ) : null}
+
+            <div className="event-feature__meta">
+              {event.dates ? (
+                <span>
+                  <strong>Dates:</strong> {event.dates}
+                </span>
+              ) : null}
+              {event.venue ? (
+                <span>
+                  <strong>Venue:</strong> {event.venue}
+                </span>
+              ) : null}
+              {event.organisers ? (
+                <span>
+                  <strong>Organisers:</strong> {event.organisers}
+                </span>
+              ) : null}
+            </div>
+
+            {event.officialSite || event.recap ? (
+              <div className="event-links">
+                {event.officialSite ? (
+                  <Button
+                    href={event.officialSite}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    variant="primary"
+                    className="event-links__btn"
+                  >
+                    <span>Official Event Website</span>
+                    <ArrowRightIcon size={16} />
+                  </Button>
+                ) : null}
+                {event.recap ? (
+                  <Button
+                    href={event.recap}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    variant="outline-inverse"
+                    className="event-links__btn"
+                  >
+                    Read Event Recap
+                  </Button>
+                ) : null}
+              </div>
+            ) : null}
+          </div>
+
+          {heroMedia ? (
+            <div className="event-feature__media">
+              <img
+                src={heroMedia}
+                alt={event.heroAlt || event.title}
+                className="event-feature__img"
+                loading="lazy"
+              />
+            </div>
+          ) : null}
+        </div>
+      </article>
+    </Reveal>
+  );
+}
 
 export default function EventsPage() {
   useDocumentTitle('Events & Activities', eventsData.subtitle);
   const ev = eventsData.porikkalam;
+
+  const [dbEvents, setDbEvents] = useState([]);
+  const [dbActivities, setDbActivities] = useState([]);
+  const [loading, setLoading] = useState(isSupabaseConfigured);
+
+  useEffect(() => {
+    let active = true;
+    if (!isSupabaseConfigured) return undefined;
+
+    Promise.all([
+      listPublishedRows('events').catch(() => []),
+      listPublishedRows('activities').catch(() => []),
+    ])
+      .then(([eventRows, activityRows]) => {
+        if (!active) return;
+        setDbEvents(Array.isArray(eventRows) ? eventRows : []);
+        setDbActivities(Array.isArray(activityRows) ? activityRows : []);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const staticFeatured = {
+    id: 'porikkalam-26',
+    statusLabel: ev.statusLabel,
+    tamilTitle: ev.tamilTitle,
+    title: ev.title,
+    lead: ev.lead,
+    dates: ev.dates,
+    venue: ev.venue,
+    organisers: ev.organisers,
+    officialSite: ev.links.officialSite,
+    recap: ev.links.recap,
+    heroImage: ev.heroImage,
+    heroAlt: ev.heroAlt,
+  };
+
+  const mappedDbEvents = dbEvents.map((row) => {
+    const media = normalizeImages(row.images);
+    const firstImage = media.find((m) => m.type === 'image');
+    return {
+      id: row.id,
+      statusLabel: row.status_label || '',
+      tamilTitle: row.tamil_title || '',
+      title: row.title,
+      lead: row.short_desc || '',
+      dates: row.date || '',
+      venue: row.location || '',
+      organisers: row.organisers || '',
+      officialSite: row.official_url || '',
+      recap: row.recap_url || '',
+      heroImage: firstImage?.src || null,
+      heroAlt: row.title,
+    };
+  });
+
+  // Fetch dynamically from Supabase; fall back to static preview only if Supabase is unconfigured
+  const featuredEvents = isSupabaseConfigured ? mappedDbEvents : [staticFeatured];
+
+  const activitiesToShow = dbActivities.map((item) => ({
+    id: item.id,
+    title: item.title,
+    date: item.date || '',
+    location: item.location || '',
+    photos: normalizeImages(item.images),
+  }));
 
   return (
     <div className="events-page">
       <section className="events-hero">
         <div className="container">
           <Reveal variant="fade-up">
-            <h1 className="events-hero__title">{eventsData.heading}</h1>
+            <h1 className="events-hero__title page-heading-flow">
+              {eventsData.heading}
+            </h1>
             <p className="events-hero__subtitle">{eventsData.subtitle}</p>
           </Reveal>
         </div>
       </section>
 
-      <section className="section">
+      {/* Featured Events */}
+      <section className="section" aria-labelledby="events-section-heading">
         <div className="container">
-          <Reveal variant="scale-in">
-            <article className="event-feature">
-              <div className="event-feature__top">
-                <div className="event-feature__body">
-                  <span className="event-feature__status">{ev.statusLabel}</span>
-                  <div>
-                    <p className="event-feature__tamil">{ev.tamilTitle}</p>
-                    <h2 className="event-feature__title">{ev.title}</h2>
-                  </div>
-                  <p className="event-feature__lead">{ev.lead}</p>
-
-                  <div className="event-feature__meta">
-                    <span>
-                      <strong>Dates:</strong> {ev.dates}
-                    </span>
-                    <span>
-                      <strong>Venue:</strong>{' '}
-                      <a
-                        href={ev.links.gct}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="event-feature__inline-link"
-                      >
-                        {ev.venue}
-                      </a>
-                    </span>
-                    <span>
-                      <strong>Organisers:</strong>{' '}
-                      <a
-                        href={ev.links.gct}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="event-feature__inline-link"
-                      >
-                        GCT
-                      </a>{' '}
-                      in association with{' '}
-                      <a
-                        href={ev.links.dckap}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="event-feature__inline-link"
-                      >
-                        DCKAP
-                      </a>{' '}
-                      Incubation Centre
-                    </span>
-                  </div>
-
-                  <div className="event-links">
-                    <Button
-                      href={ev.links.officialSite}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      variant="primary"
-                      className="event-links__btn"
-                    >
-                      <span>Official PORIKKALAM ’26 Website</span>
-                      <ArrowRightIcon size={16} />
-                    </Button>
-                    <Button
-                      href={ev.links.recap}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      variant="outline-inverse"
-                      className="event-links__btn"
-                    >
-                      Read Event Recap
-                    </Button>
-                  </div>
-                </div>
-
-                <div className="event-feature__media">
-                  <img
-                    src={ev.heroImage}
-                    alt={ev.heroAlt}
-                    className="event-feature__img"
-                    loading="lazy"
-                  />
-                </div>
-              </div>
-
-              <div className="event-stats">
-                {ev.stats.map((stat) => (
-                  <div key={stat.label} className="event-stat">
-                    <div className="event-stat__value">{stat.value}</div>
-                    <div className="event-stat__label">{stat.label}</div>
-                  </div>
-                ))}
-              </div>
-            </article>
+          <Reveal variant="fade-up">
+            <SectionHeading title="Featured Events" />
           </Reveal>
 
-          <div className="event-details">
-            <Reveal variant="fade-up">
-              <SectionHeading
-                title="Event Highlights"
-                description="Selected activities and showcases from the two-day edition."
+          {loading ? (
+            <p className="events-state">Loading events…</p>
+          ) : featuredEvents.length === 0 ? (
+            <p className="events-state">No published events yet.</p>
+          ) : (
+            featuredEvents.map((eventItem, idx) => (
+              <FeaturedEventCard
+                key={eventItem.id}
+                event={eventItem}
+                headingId={idx === 0 ? 'events-section-heading' : undefined}
               />
-              <ul className="event-highlights">
-                {ev.highlights.map((item) => (
-                  <li key={item} className="event-highlight-item">
-                    {item}
-                  </li>
-                ))}
-              </ul>
-            </Reveal>
+            ))
+          )}
+        </div>
+      </section>
 
-            <Reveal variant="fade-up" delay={80}>
-              <SectionHeading
-                title="Event Gallery"
-                description="Official event photographs will replace these placeholder frames once supplied."
-              />
-              <div className="event-gallery">
-                {ev.gallerySlots.map((slot) => (
-                  <div key={slot.id} className="event-gallery__slot">
-                    <strong>{slot.label}</strong>
-                    <span>{slot.caption}</span>
-                  </div>
-                ))}
-              </div>
-            </Reveal>
+      {/* Activities */}
+      <section className="section activities-section" aria-labelledby="activities-section-heading">
+        <div className="container">
+          <Reveal variant="fade-up">
+            <h2 id="activities-section-heading" className="activities-heading">
+              Activities
+            </h2>
+          </Reveal>
 
-            <Reveal variant="fade-up" delay={120}>
-              <div className="cluster">
-                <ExternalLink href={ev.links.officialSite}>
-                  porikkalam.com
-                </ExternalLink>
-                <ExternalLink href={ev.links.recap}>
-                  Event Recap
-                </ExternalLink>
-                <ExternalLink href={ev.links.gct}>
-                  GCT Coimbatore
-                </ExternalLink>
-                <ExternalLink href={ev.links.dckap}>
-                  DCKAP
-                </ExternalLink>
-              </div>
-            </Reveal>
-          </div>
+          {loading ? (
+            <p className="events-state">Loading activities…</p>
+          ) : activitiesToShow.length === 0 ? (
+            <p className="events-state">No published activities yet.</p>
+          ) : (
+            <div className="activities-list">
+              {activitiesToShow.map((activity, idx) => (
+                <Reveal key={activity.id} variant="fade-up" delay={idx * 70}>
+                  <article className="activity-card">
+                    <h3 className="activity-card__title">{activity.title}</h3>
+                    {activity.location ? (
+                      <p className="activity-card__meta-line">
+                        <strong>Location:</strong> {activity.location}
+                      </p>
+                    ) : null}
+                    {activity.date ? (
+                      <p className="activity-card__meta-line">
+                        <strong>Date:</strong> {activity.date}
+                      </p>
+                    ) : null}
+
+                    {activity.photos.length > 0 ? (
+                      <ActivityGallery photos={activity.photos} title={activity.title} />
+                    ) : null}
+                  </article>
+                </Reveal>
+              ))}
+            </div>
+          )}
         </div>
       </section>
     </div>

@@ -1,6 +1,6 @@
 @layer components {
   .footer {
-    background-color: var(--color-deep-navy);
+    background-color: var(--color-charcoal);
     color: var(--color-white);
     padding-top: var(--space-16);
     padding-bottom: var(--space-8);

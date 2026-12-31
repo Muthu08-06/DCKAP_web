@@ -5,6 +5,11 @@ import './Modal.css';
 export function Modal({ isOpen, onClose, label, children }) {
   const closeRef = useRef(null);
   const previousFocusRef = useRef(null);
+  const onCloseRef = useRef(onClose);
+
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  });
 
   useEffect(() => {
     if (!isOpen) return undefined;
@@ -20,7 +25,7 @@ export function Modal({ isOpen, onClose, label, children }) {
     function handleKey(event) {
       if (event.key === 'Escape') {
         event.preventDefault();
-        onClose();
+        onCloseRef.current?.();
       }
     }
 
@@ -31,7 +36,7 @@ export function Modal({ isOpen, onClose, label, children }) {
       document.removeEventListener('keydown', handleKey);
       previousFocusRef.current?.focus?.();
     };
-  }, [isOpen, onClose]);
+  }, [isOpen]);
 
   if (!isOpen) return null;
 

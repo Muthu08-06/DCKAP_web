@@ -41,4 +41,27 @@ export const eventsData = {
       dckap: 'https://www.dckap.com/',
     },
   },
+
+  /*
+   * Reusable Activities array.
+   * Add new visits, workshops, or pitching sessions here.
+   * Missing dates/details remain editable via the admin dashboard once Supabase is connected.
+   */
+  activities: [
+    {
+      id: 'chennai-pitching-visit',
+      title: 'Chennai – Pitching Session Visit',
+      shortDesc:
+        'A team visit to Chennai for a pitching session. Additional details, date, and approved photographs can be updated once supplied.',
+      date: 'Date pending confirmation',
+      location: 'Chennai',
+      details: '',
+      photos: [
+        { id: 'act-1', src: null, caption: 'Activity photo slot 01 — pending upload' },
+        { id: 'act-2', src: null, caption: 'Activity photo slot 02 — pending upload' },
+        { id: 'act-3', src: null, caption: 'Activity photo slot 03 — pending upload' },
+      ],
+      published: true,
+    },
+  ],
 };

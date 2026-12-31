@@ -21,6 +21,7 @@ const FOCUSABLE_SELECTOR = [
 
 export function Navbar() {
   const { pathname } = useLocation();
+  const isAdminRoute = pathname === '/admin' || pathname.startsWith('/admin/');
   const isDesktop = useMediaQuery('(min-width: 1240px)');
   const canHover = useMediaQuery('(hover: hover) and (pointer: fine)');
 
@@ -159,9 +160,9 @@ export function Navbar() {
       <header className={`navbar ${isScrolled ? 'navbar--scrolled' : ''}`.trim()}>
         <div className="navbar__inner">
           <Link
-            to="/about"
+            to="/"
             className="navbar__brand"
-            aria-label={`${siteConfig.siteName} — Main Page`}
+            aria-label={`${siteConfig.siteName} — Home`}
             tabIndex={isScrolled ? -1 : 0}
           >
             <img
@@ -194,14 +195,18 @@ export function Navbar() {
           </nav>
 
           <div className="navbar__right">
-            <Button
-              to={primaryCta.to}
-              variant="primary"
-              className="navbar__join-cta"
-              tabIndex={isScrolled ? -1 : 0}
-            >
-              {primaryCta.label}
-            </Button>
+            {!isAdminRoute ? (
+              <Button
+                href={primaryCta.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                variant="primary"
+                className="navbar__join-cta"
+                tabIndex={isScrolled ? -1 : 0}
+              >
+                {primaryCta.label}
+              </Button>
+            ) : null}
 
             {siteConfig.gctWebsiteUrl ? (
               <a
@@ -297,16 +302,20 @@ export function Navbar() {
           </button>
         </div>
 
-        <Button
-          to={primaryCta.to}
-          variant="primary"
-          className="navbar__dock-cta"
-          tabIndex={isScrolled ? 0 : -1}
-        >
-          <span className="navbar__cta-label">
-            {isScrolled ? 'Request a Demo' : primaryCta.label}
-          </span>
-        </Button>
+        {!isAdminRoute ? (
+          <Button
+            href={primaryCta.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            variant="primary"
+            className="navbar__dock-cta"
+            tabIndex={isScrolled ? 0 : -1}
+          >
+            <span className="navbar__cta-label">
+              {primaryCta.label}
+            </span>
+          </Button>
+        ) : null}
       </div>
 
       {/* Accessible mobile/tablet drawer */}
@@ -362,16 +371,20 @@ export function Navbar() {
               </ul>
             </nav>
 
-            <div className="navbar__drawer-footer">
-              <Button
-                to={primaryCta.to}
-                variant="primary"
-                className="navbar__drawer-cta"
-                onClick={() => setIsDrawerOpen(false)}
-              >
-                {primaryCta.label}
-              </Button>
-            </div>
+            {!isAdminRoute ? (
+              <div className="navbar__drawer-footer">
+                <Button
+                  href={primaryCta.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  variant="primary"
+                  className="navbar__drawer-cta"
+                  onClick={() => setIsDrawerOpen(false)}
+                >
+                  {primaryCta.label}
+                </Button>
+              </div>
+            ) : null}
           </div>
         </>
       ) : null}

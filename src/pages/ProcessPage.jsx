@@ -3,7 +3,7 @@ import { Button } from '../components/ui/Button.jsx';
 import { ArrowRightIcon } from '../components/ui/Icons.jsx';
 import { Reveal } from '../components/ui/Reveal.jsx';
 import { SectionHeading } from '../components/ui/SectionHeading.jsx';
-import { processData } from '../data/process.js';
+import { incubationData } from '../data/incubation.js';
 import { useDocumentTitle } from '../hooks/useDocumentTitle.js';
 import './ProcessPage.css';
 
@@ -14,14 +14,87 @@ const STAGE_PAYLOADS = {
   6: 'Growth',
 };
 
+function SupportIcon({ name }) {
+  const props = {
+    width: 22,
+    height: 22,
+    viewBox: '0 0 24 24',
+    fill: 'none',
+    stroke: 'currentColor',
+    strokeWidth: 2,
+    strokeLinecap: 'round',
+    strokeLinejoin: 'round',
+    'aria-hidden': true,
+  };
+
+  switch (name) {
+    case 'users':
+      return (
+        <svg {...props}>
+          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+          <circle cx="9" cy="7" r="4" />
+          <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+          <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+        </svg>
+      );
+    case 'wifi':
+      return (
+        <svg {...props}>
+          <path d="M5 12.55a11 11 0 0 1 14.08 0" />
+          <path d="M1.42 9a16 16 0 0 1 21.16 0" />
+          <path d="M8.53 16.11a6 6 0 0 1 6.95 0" />
+          <line x1="12" y1="20" x2="12.01" y2="20" />
+        </svg>
+      );
+    case 'briefcase':
+      return (
+        <svg {...props}>
+          <rect x="2" y="7" width="20" height="14" rx="2" ry="2" />
+          <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" />
+        </svg>
+      );
+    case 'book':
+      return (
+        <svg {...props}>
+          <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+          <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+        </svg>
+      );
+    case 'cpu':
+      return (
+        <svg {...props}>
+          <rect x="4" y="4" width="16" height="16" rx="2" />
+          <rect x="9" y="9" width="6" height="6" />
+          <line x1="9" y1="1" x2="9" y2="4" />
+          <line x1="15" y1="1" x2="15" y2="4" />
+          <line x1="9" y1="20" x2="9" y2="23" />
+          <line x1="15" y1="20" x2="15" y2="23" />
+          <line x1="20" y1="9" x2="23" y2="9" />
+          <line x1="20" y1="14" x2="23" y2="14" />
+          <line x1="1" y1="9" x2="4" y2="9" />
+          <line x1="1" y1="14" x2="4" y2="14" />
+        </svg>
+      );
+    case 'rocket':
+      return (
+        <svg {...props}>
+          <path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z" />
+          <path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z" />
+          <path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0" />
+          <path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5" />
+        </svg>
+      );
+    default:
+      return null;
+  }
+}
+
 export default function ProcessPage() {
-  useDocumentTitle('Incubation Process', processData.subtitle);
+  useDocumentTitle('Incubation Process', incubationData.subtitle);
 
   const stageRefs = useRef([]);
   const [activeIndex, setActiveIndex] = useState(0);
   const [openFaqId, setOpenFaqId] = useState(null);
-
-  const confirmedServices = processData.supportServices.filter((s) => s.confirmed);
 
   useEffect(() => {
     if (typeof window === 'undefined' || !('IntersectionObserver' in window)) {
@@ -49,8 +122,8 @@ export default function ProcessPage() {
   }, []);
 
   const progressRatio =
-    processData.stages.length > 1
-      ? activeIndex / (processData.stages.length - 1)
+    incubationData.stages.length > 1
+      ? activeIndex / (incubationData.stages.length - 1)
       : 0;
 
   return (
@@ -58,19 +131,38 @@ export default function ProcessPage() {
       <section className="process-hero">
         <div className="container">
           <Reveal variant="fade-up">
-            <h1 className="process-hero__title">{processData.heading}</h1>
-            <p className="process-hero__subtitle">{processData.subtitle}</p>
+            <h1 className="process-hero__title page-heading-flow">
+              {incubationData.heading}
+            </h1>
+            <p className="process-hero__subtitle">{incubationData.subtitle}</p>
           </Reveal>
         </div>
       </section>
 
       {/* 1. Seven-Stage Map-Inspired Scroll-Driven Sticky Timeline */}
       <section className="section process-journey-section">
-        <svg className="process-map-bg" viewBox="0 0 1200 900" preserveAspectRatio="none" aria-hidden="true">
-          <path d="M 80 60 C 320 220, 120 460, 420 620 C 700 760, 960 540, 1140 820" fill="none" stroke="rgba(20,43,74,0.16)" strokeWidth="2" strokeDasharray="8 12" />
-          <path d="M 1120 80 C 860 210, 1020 380, 740 500" fill="none" stroke="rgba(242,140,40,0.2)" strokeWidth="2" strokeDasharray="5 10" />
-          <circle cx="420" cy="620" r="6" fill="rgba(242,140,40,0.28)" />
-          <circle cx="740" cy="500" r="5" fill="rgba(20,43,74,0.22)" />
+        <svg
+          className="process-map-bg"
+          viewBox="0 0 1200 900"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+        >
+          <path
+            d="M 80 60 C 320 220, 120 460, 420 620 C 700 760, 960 540, 1140 820"
+            fill="none"
+            stroke="rgba(23,25,29,0.12)"
+            strokeWidth="2"
+            strokeDasharray="8 12"
+          />
+          <path
+            d="M 1120 80 C 860 210, 1020 380, 740 500"
+            fill="none"
+            stroke="rgba(201,75,36,0.22)"
+            strokeWidth="2"
+            strokeDasharray="5 10"
+          />
+          <circle cx="420" cy="620" r="6" fill="rgba(201,75,36,0.28)" />
+          <circle cx="740" cy="500" r="5" fill="rgba(23,25,29,0.18)" />
         </svg>
 
         <div className="container">
@@ -89,7 +181,7 @@ export default function ProcessPage() {
                 </span>
               </div>
               <div className="process-timeline__nums">
-                {processData.stages.map((stage, idx) => {
+                {incubationData.stages.map((stage, idx) => {
                   const isActive = idx === activeIndex;
                   const isDone = idx < activeIndex;
                   return (
@@ -105,7 +197,7 @@ export default function ProcessPage() {
             </aside>
 
             <div className="process-timeline__cards">
-              {processData.stages.map((stage, idx) => {
+              {incubationData.stages.map((stage, idx) => {
                 const isActive = idx === activeIndex;
                 const isDone = idx < activeIndex;
                 const payload = STAGE_PAYLOADS[idx];
@@ -137,48 +229,44 @@ export default function ProcessPage() {
         </div>
       </section>
 
-      {/* 2. Support & Guidance — Conditional Bento Grid */}
+      {/* 2. Our Support Ecosystem — 6 cards from Cohort 2 poster */}
       <section className="section process-support">
         <div className="container">
-          <SectionHeading
-            eyebrow="Support & Guidance"
-            title="Confirmed Ecosystem Support"
-            description="Only officially confirmed support services are displayed here."
-          />
+          <Reveal variant="fade-up">
+            <SectionHeading
+              title={incubationData.supportHeading}
+              description={incubationData.supportDescription}
+            />
+          </Reveal>
 
-          {confirmedServices.length > 0 ? (
-            <div className="process-support__grid">
-              {confirmedServices.map((service, idx) => (
-                <article key={service.id} className="process-support__card">
-                  <span className="process-support__icon" aria-hidden="true">
-                    0{idx + 1}
+          <div className="process-support__grid">
+            {incubationData.supportEcosystem.map((item, idx) => (
+              <Reveal key={item.id} variant="fade-up" delay={idx * 55}>
+                <article className="process-support__card">
+                  <span className="process-support__icon">
+                    <SupportIcon name={item.icon} />
                   </span>
-                  <h3>{service.title}</h3>
-                  <p className="mt-2">{service.description}</p>
+                  <h3 className="process-support__title">{item.title}</h3>
+                  {item.description ? (
+                    <p className="process-support__desc">{item.description}</p>
+                  ) : null}
                 </article>
-              ))}
-            </div>
-          ) : (
-            <p className="process-support__pending">
-              Official support services, mentorship offerings, prototyping resources, and infrastructure access details will be published here once confirmed by DCKAP.
-            </p>
-          )}
+              </Reveal>
+            ))}
+          </div>
         </div>
       </section>
 
-      {/* 3. Frequently Asked Questions Accordion with subtle ? watermarks */}
+      {/* 3. Frequently Asked Questions Accordion */}
       <section className="section process-faq-section">
         <span className="process-faq-watermark process-faq-watermark--1" aria-hidden="true">?</span>
         <span className="process-faq-watermark process-faq-watermark--2" aria-hidden="true">?</span>
         <span className="process-faq-watermark process-faq-watermark--3" aria-hidden="true">?</span>
         <div className="container">
-          <SectionHeading
-            eyebrow="FAQs"
-            title="Frequently Asked Questions"
-          />
+          <SectionHeading eyebrow="FAQs" title="Frequently Asked Questions" />
 
           <div className="faq-list">
-            {processData.faqs.map((item) => {
+            {incubationData.faqs.map((item) => {
               const isOpen = openFaqId === item.id;
               const panelId = `faq-panel-${item.id}`;
               return (
@@ -210,26 +298,28 @@ export default function ProcessPage() {
         </div>
       </section>
 
-      {/* 4. Apply Now CTA Banner with Animated Border Beam */}
+      {/* 4. Apply Now CTA Banner */}
       <section className="section">
         <div className="container">
           <div className="apply-beam">
             <div className="apply-beam__inner">
               <span className="apply-beam__eyebrow">
-                {processData.applyBanner.eyebrow}
+                {incubationData.applyBanner.eyebrow}
               </span>
               <h2 className="apply-beam__title">
-                {processData.applyBanner.title}
+                {incubationData.applyBanner.title}
               </h2>
               <p className="apply-beam__desc">
-                {processData.applyBanner.description}
+                {incubationData.applyBanner.description}
               </p>
               <Button
-                to={processData.applyBanner.ctaTo}
+                href={incubationData.applyBanner.ctaHref}
+                target="_blank"
+                rel="noopener noreferrer"
                 variant="primary"
                 className="apply-beam__btn"
               >
-                <span>{processData.applyBanner.ctaLabel}</span>
+                <span>{incubationData.applyBanner.ctaLabel}</span>
                 <span className="apply-beam__arrow" aria-hidden="true">
                   <ArrowRightIcon size={16} />
                 </span>

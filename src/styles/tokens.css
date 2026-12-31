@@ -6,25 +6,25 @@
 
 @layer tokens {
   :root {
-    /* Primary Brand Palette (retained verbatim) */
-    --color-deep-navy: #142B4A;
-    --color-slate-navy: #243B53;
-    --color-orange: #F28C28;
+    /* Primary Brand Palette — DCKAP Corporate Identity */
+    --color-deep-navy: #1E2126;     /* Charcoal surface/heading alias for corporate continuity */
+    --color-slate-navy: #3D434D;    /* Dark grey secondary text alias */
+    --color-orange: #C94B24;        /* Burnt orange / terracotta primary accent */
     --color-white: #FFFFFF;
     --color-light-grey: #E5E7EB;
     --color-charcoal: #17191D;
 
     /* Supporting Shades (accessibility, hover states, and subtle surfaces) */
-    --color-navy-dark: #0E1E34;
-    --color-navy-hover: #1D3A61;
-    --color-orange-hover: #D97716;
-    --color-orange-text: #B45309; /* AA-compliant orange text on light surfaces */
-    --color-orange-soft: #FEF3E6;
-    --color-surface-subtle: #F7F8FA;
-    --color-surface-muted: #F1F3F6;
-    --color-border-strong: #CBD5E1;
+    --color-navy-dark: #111317;
+    --color-navy-hover: #2D323A;
+    --color-orange-hover: #B03E1B;
+    --color-orange-text: #B03E1B;   /* AA-compliant terracotta text on light surfaces */
+    --color-orange-soft: #FDF2EE;   /* Soft warm terracotta tint */
+    --color-surface-subtle: #F7F7F5;/* Off-white editorial section background */
+    --color-surface-muted: #F1F2F4; /* Light grey alternating background */
+    --color-border-strong: #D1D5DB;
     --color-text-muted: #4B5563;
-    --color-text-inverse-muted: #CBD5E1;
+    --color-text-inverse-muted: #D1D5DB;
     --color-black: #0D0F12;
 
     /* Semantic Aliases */

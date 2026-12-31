@@ -12,6 +12,7 @@ export const siteConfig = {
   gctWebsiteStatus: 'verified',
   dckapWebsiteUrl: 'https://www.dckap.com/',
   porikkalamWebsiteUrl: 'https://www.porikkalam.com/',
+  linkedinUrl: null, // Set official DCKAP Incubation Centre LinkedIn URL when confirmed
   logos: {
     dckap: {
       src: `${BASE}media/DCKAP.png`,
@@ -35,10 +36,10 @@ export const siteConfig = {
     introVideoSrc: `${BASE}intro/intro-background.mp4`,
   },
   contactInfo: {
-    address: 'Government College of Technology (GCT), Coimbatore, Tamil Nadu',
-    email: null,
-    phone: null,
-    status: 'pending-verification',
-    sourceNote: 'Confirm official DCKAP Incubation Centre email, phone, and exact building address.',
+    address: 'DCKAP Incubation Center, PJ 308, Platinum Jubilee Building, GCT Campus',
+    email: 'gct@dckap.com',
+    phone: '7200726364',
+    status: 'verified',
+    sourceNote: 'Updated from supplied Cohort 2 poster details.',
   },
 };

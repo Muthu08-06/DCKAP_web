@@ -58,4 +58,66 @@
     background-color: var(--color-orange-soft);
     color: var(--color-deep-navy);
   }
+
+  /* Consistent subtle flowing DCKAP heading treatment across all public pages */
+  @keyframes headingColourFlow {
+    0% {
+      background-position: 0% 50%;
+    }
+    50% {
+      background-position: 100% 50%;
+    }
+    100% {
+      background-position: 0% 50%;
+    }
+  }
+
+  .page-heading-flow {
+    font-family: var(--font-display);
+    font-weight: 800;
+    line-height: 1.08;
+    letter-spacing: -0.028em;
+    background-image: linear-gradient(
+      110deg,
+      var(--color-charcoal) 0%,
+      var(--color-charcoal) 32%,
+      var(--color-orange) 50%,
+      var(--color-charcoal) 68%,
+      var(--color-charcoal) 100%
+    );
+    background-size: 260% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: headingColourFlow 9s ease-in-out infinite;
+  }
+
+  .page-heading-flow--inverse {
+    background-image: linear-gradient(
+      110deg,
+      #ffffff 0%,
+      #ffffff 32%,
+      #f28c28 50%,
+      #ffffff 68%,
+      #ffffff 100%
+    );
+    background-size: 260% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    text-shadow: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .page-heading-flow,
+    .page-heading-flow--inverse {
+      animation: none;
+      background-image: none;
+      color: var(--color-charcoal);
+    }
+
+    .page-heading-flow--inverse {
+      color: #ffffff;
+    }
+  }
 }

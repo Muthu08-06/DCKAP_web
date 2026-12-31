@@ -1,12 +1,12 @@
 import { Link } from 'react-router';
-import { footerNavigation, socialLinks } from '../../data/navigation.js';
+import { footerNavigation } from '../../data/navigation.js';
 import { siteConfig } from '../../data/siteConfig.js';
 import { ExternalLink } from '../ui/ExternalLink.jsx';
 import './Footer.css';
 
 export function Footer() {
-  const verifiedSocials = socialLinks.filter((item) => Boolean(item.href));
   const { address, email, phone } = siteConfig.contactInfo;
+  const linkedinUrl = siteConfig.linkedinUrl;
 
   return (
     <footer className="footer">
@@ -14,9 +14,9 @@ export function Footer() {
         <div className="footer__grid">
           <div>
             <Link
-              to="/about"
+              to="/"
               className="footer__brand-badge"
-              aria-label={`${siteConfig.siteName} — Main Page`}
+              aria-label={`${siteConfig.siteName} — Home`}
             >
               <img
                 src={siteConfig.logos.dckap.src}
@@ -45,7 +45,7 @@ export function Footer() {
           ))}
 
           <div>
-            <h2 className="footer__heading">Contact &amp; Links</h2>
+            <h2 className="footer__heading">Contact</h2>
             <div className="footer__list">
               <p className="footer__meta">{address}</p>
               {email ? (
@@ -58,25 +58,10 @@ export function Footer() {
                   {phone}
                 </a>
               ) : null}
-              <ExternalLink href={siteConfig.gctWebsiteUrl} className="footer__link">
-                GCT Coimbatore
-              </ExternalLink>
-              <ExternalLink href={siteConfig.dckapWebsiteUrl} className="footer__link">
-                DCKAP
-              </ExternalLink>
-              <ExternalLink href={siteConfig.porikkalamWebsiteUrl} className="footer__link">
-                PORIKKALAM ’26
-              </ExternalLink>
-              {verifiedSocials.length > 0 ? (
-                <ul className="footer__list mt-2">
-                  {verifiedSocials.map((item) => (
-                    <li key={item.id}>
-                      <ExternalLink href={item.href} className="footer__link">
-                        {item.label}
-                      </ExternalLink>
-                    </li>
-                  ))}
-                </ul>
+              {linkedinUrl ? (
+                <ExternalLink href={linkedinUrl} className="footer__link">
+                  LinkedIn
+                </ExternalLink>
               ) : null}
             </div>
           </div>

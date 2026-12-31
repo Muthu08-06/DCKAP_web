@@ -1,40 +1,31 @@
 /*
- * Single source of truth for primary single-line desktop navigation,
- * mobile/tablet drawer, and footer links.
- * No dropdown menus — all primary links stay on one horizontal line on desktop.
+ * Active navigation:
+ * - Home (#/)
+ * - Startups & Innovations (#/startups)
+ * - Incubation Process (#/process)
+ * - Events & Activities (#/events)
+ * Primary CTA: Submit Your Idea (Cohort 2 Registration Form)
  */
 export const primaryNavigation = [
-  { id: 'about', label: 'About Us', to: '/about' },
-  { id: 'ecosystem', label: 'Our Ecosystem', to: '/ecosystem' },
+  { id: 'home', label: 'Home', to: '/' },
   { id: 'startups', label: 'Startups & Innovations', to: '/startups' },
   { id: 'process', label: 'Incubation Process', to: '/process' },
   { id: 'events', label: 'Events & Activities', to: '/events' },
-  { id: 'get-involved', label: 'Get Involved', to: '/get-involved' },
-  { id: 'contact', label: 'Contact Us', to: '/contact' },
 ];
 
 export const primaryCta = {
-  label: 'Join Now',
-  to: '/submit-idea',
+  label: 'Submit Your Idea',
+  href: 'https://forms.gle/Dv26ZHFkRysoJv2P9',
 };
 
 export const footerNavigation = [
   {
-    heading: 'Centre',
+    heading: 'Explore',
     links: [
-      { label: 'About Us', to: '/about' },
-      { label: 'Our Ecosystem', to: '/ecosystem' },
+      { label: 'Home', to: '/' },
       { label: 'Startups & Innovations', to: '/startups' },
       { label: 'Incubation Process', to: '/process' },
-    ],
-  },
-  {
-    heading: 'Engage',
-    links: [
       { label: 'Events & Activities', to: '/events' },
-      { label: 'Submit Your Idea', to: '/submit-idea' },
-      { label: 'Get Involved', to: '/get-involved' },
-      { label: 'Contact Us', to: '/contact' },
     ],
   },
 ];

@@ -2,9 +2,9 @@
   .process-page {
     position: relative;
     background:
-      radial-gradient(circle at 8% 18%, rgba(20, 43, 74, 0.08) 0%, transparent 34%),
-      radial-gradient(circle at 92% 48%, rgba(242, 140, 40, 0.1) 0%, transparent 36%),
-      linear-gradient(180deg, var(--color-surface-muted) 0%, #EEF1F5 50%, var(--color-surface-subtle) 100%);
+      radial-gradient(circle at 8% 18%, rgba(23, 25, 29, 0.04) 0%, transparent 34%),
+      radial-gradient(circle at 92% 48%, rgba(201, 75, 36, 0.08) 0%, transparent 36%),
+      linear-gradient(180deg, var(--color-surface-muted) 0%, #F4F4F2 50%, var(--color-surface-subtle) 100%);
     overflow-x: clip;
   }
 
@@ -82,13 +82,13 @@
     height: 1.5rem;
     border-radius: 50%;
     background-color: var(--color-orange);
-    color: var(--color-deep-navy);
+    color: var(--color-white);
     display: flex;
     align-items: center;
     justify-content: center;
     font-size: 0.72rem;
     font-weight: var(--weight-bold);
-    box-shadow: 0 0 0 5px rgba(242, 140, 40, 0.24);
+    box-shadow: 0 0 0 5px rgba(201, 75, 36, 0.22);
     transform: translate(-50%, -50%);
     transition: top 420ms cubic-bezier(0.22, 1.25, 0.36, 1);
   }
@@ -350,8 +350,13 @@
   .process-support__card {
     background-color: var(--color-white);
     border: 1.5px solid var(--color-light-grey);
-    border-radius: 1.5rem;
+    border-radius: 1.25rem;
     padding: var(--space-6);
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-3);
     box-shadow: var(--shadow-sm);
     transition:
       transform 280ms var(--ease-standard),
@@ -360,9 +365,22 @@
   }
 
   .process-support__card:hover {
-    transform: rotateX(3deg) rotateY(-3deg) translateY(-4px);
-    border-color: var(--color-deep-navy);
-    box-shadow: 0 20px 38px rgba(20, 43, 74, 0.14);
+    transform: translateY(-4px);
+    border-color: var(--color-orange);
+    box-shadow: 0 16px 32px rgba(23, 25, 29, 0.08);
+  }
+
+  .process-support__title {
+    font-size: var(--text-lg);
+    font-weight: var(--weight-semibold);
+    line-height: 1.35;
+    color: var(--color-charcoal);
+  }
+
+  .process-support__desc {
+    font-size: var(--text-sm);
+    line-height: 1.55;
+    color: var(--color-text-muted);
   }
 
   .process-support__icon {

@@ -129,6 +129,6 @@ export const processData = {
     description:
       'Review the submission guidelines and stay ready for when the official DCKAP Incubation Centre submission window opens.',
     ctaLabel: 'Submit Your Idea',
-    ctaTo: '/submit-idea',
+    ctaHref: 'https://lnkd.in/gdzqRnaT',
   },
 };
