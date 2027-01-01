@@ -1,0 +1,13 @@
+# Supabase CLI Edge Function configuration (local & deployment reference)
+# Do NOT place secrets or API keys in this file.
+
+[functions.submit-application]
+# Public applicants do not have an authenticated session.
+# Security is enforced inside the function (16 KB cap, validation, honeypot,
+# hourly rate limit, duplicate submission_key, and fail-closed CORS).
+verify_jwt = false
+
+[functions.notify-status-update]
+# Requires a valid authenticated user JWT.
+# The function additionally verifies membership in public.admin_users server-side.
+verify_jwt = true

@@ -21,7 +21,6 @@ const FOCUSABLE_SELECTOR = [
 
 export function Navbar() {
   const { pathname } = useLocation();
-  const isAdminRoute = pathname === '/admin' || pathname.startsWith('/admin/');
   const isDesktop = useMediaQuery('(min-width: 1240px)');
   const canHover = useMediaQuery('(hover: hover) and (pointer: fine)');
 
@@ -195,18 +194,16 @@ export function Navbar() {
           </nav>
 
           <div className="navbar__right">
-            {!isAdminRoute ? (
-              <Button
-                href={primaryCta.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                variant="primary"
-                className="navbar__join-cta"
-                tabIndex={isScrolled ? -1 : 0}
-              >
-                {primaryCta.label}
-              </Button>
-            ) : null}
+            <Button
+              href={primaryCta.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              variant="primary"
+              className="navbar__join-cta"
+              tabIndex={isScrolled ? -1 : 0}
+            >
+              {primaryCta.label}
+            </Button>
 
             {siteConfig.gctWebsiteUrl ? (
               <a
@@ -302,20 +299,18 @@ export function Navbar() {
           </button>
         </div>
 
-        {!isAdminRoute ? (
-          <Button
-            href={primaryCta.href}
-            target="_blank"
-            rel="noopener noreferrer"
-            variant="primary"
-            className="navbar__dock-cta"
-            tabIndex={isScrolled ? 0 : -1}
-          >
-            <span className="navbar__cta-label">
-              {primaryCta.label}
-            </span>
-          </Button>
-        ) : null}
+        <Button
+          href={primaryCta.href}
+          target="_blank"
+          rel="noopener noreferrer"
+          variant="primary"
+          className="navbar__dock-cta"
+          tabIndex={isScrolled ? 0 : -1}
+        >
+          <span className="navbar__cta-label">
+            {primaryCta.label}
+          </span>
+        </Button>
       </div>
 
       {/* Accessible mobile/tablet drawer */}
@@ -371,20 +366,18 @@ export function Navbar() {
               </ul>
             </nav>
 
-            {!isAdminRoute ? (
-              <div className="navbar__drawer-footer">
-                <Button
-                  href={primaryCta.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  variant="primary"
-                  className="navbar__drawer-cta"
-                  onClick={() => setIsDrawerOpen(false)}
-                >
-                  {primaryCta.label}
-                </Button>
-              </div>
-            ) : null}
+            <div className="navbar__drawer-footer">
+              <Button
+                href={primaryCta.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                variant="primary"
+                className="navbar__drawer-cta"
+                onClick={() => setIsDrawerOpen(false)}
+              >
+                {primaryCta.label}
+              </Button>
+            </div>
           </div>
         </>
       ) : null}

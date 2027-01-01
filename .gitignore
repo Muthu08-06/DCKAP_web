@@ -5,6 +5,11 @@ node_modules/
 dist/
 dist-ssr/
 
+# Playwright & Lighthouse artifacts
+playwright-report/
+test-results/
+.lighthouseci/
+
 # Local environment files
 .env
 .env.local
@@ -21,6 +26,7 @@ npm-debug.log*
 .idea/
 .DS_Store
 Thumbs.db
+
 # Environment variables
 .env
 .env.local

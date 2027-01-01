@@ -22,8 +22,12 @@ export function Button({
   }
 
   if (href) {
+    const safeRel =
+      rest.target === '_blank' && !rest.rel
+        ? 'noopener noreferrer'
+        : rest.rel;
     return (
-      <a href={href} className={classes} {...rest}>
+      <a href={href} className={classes} {...rest} rel={safeRel}>
         {children}
       </a>
     );

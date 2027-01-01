@@ -6,7 +6,7 @@ import { SectionHeading } from '../components/ui/SectionHeading.jsx';
 import { projectsData } from '../data/projects.js';
 import { useDocumentTitle } from '../hooks/useDocumentTitle.js';
 import { useReducedMotion } from '../hooks/useReducedMotion.js';
-import { isSupabaseConfigured, listPublishedRows } from '../lib/supabase.js';
+import { isSafeHttpUrl, isSafeMediaUrl, isSupabaseConfigured, listPublishedRows } from '../lib/supabase.js';
 import './StartupsPage.css';
 
 const INITIAL_FORM = {
@@ -17,16 +17,6 @@ const INITIAL_FORM = {
   email: '',
   message: '',
 };
-
-function isSafeHttpUrl(value) {
-  if (!value || typeof value !== 'string') return false;
-  try {
-    const parsed = new URL(value.trim());
-    return parsed.protocol === 'https:' || parsed.protocol === 'http:';
-  } catch {
-    return false;
-  }
-}
 
 function parseJsonArray(raw) {
   if (Array.isArray(raw)) return raw;
@@ -55,12 +45,13 @@ function normalizeMedia(raw) {
   return parseJsonArray(raw)
     .map((item) => {
       if (typeof item === 'string') {
+        if (!isSafeMediaUrl(item)) return null;
         const lower = item.toLowerCase();
         const isVideo = /\.(mp4|webm|ogg|mov|m4v)(\?|$)/.test(lower);
         return { url: item, type: isVideo ? 'video' : 'image', name: '' };
       }
       const url = typeof item?.url === 'string' ? item.url.trim() : '';
-      if (!url) return null;
+      if (!url || !isSafeMediaUrl(url)) return null;
       const type = item?.type === 'video' ? 'video' : 'image';
       return { url, type, name: item?.name || '' };
     })
@@ -71,10 +62,10 @@ function getPrimaryImage(project) {
   const rawImages = parseJsonArray(project.images);
   if (rawImages.length === 0) return null;
   const first = rawImages[0];
-  if (typeof first === 'string' && first.trim()) {
+  if (typeof first === 'string' && isSafeMediaUrl(first)) {
     return { src: first.trim(), alt: project.title || 'Project image' };
   }
-  if (first?.src) {
+  if (first?.src && isSafeMediaUrl(first.src)) {
     return { src: first.src, alt: first.alt || project.title || 'Project image' };
   }
   return null;
@@ -151,6 +142,7 @@ function ProjectCard({ project, delay, onOpenTeam, onOpenMedia }) {
               alt={primaryImage.alt}
               className="showcase-card__img"
               loading="lazy"
+              decoding="async"
             />
           ) : (
             <div className="showcase-card__no-image">
@@ -160,6 +152,20 @@ function ProjectCard({ project, delay, onOpenTeam, onOpenMedia }) {
         </div>
 
         <div className="showcase-card__body">
+          {project.category || project.featured ? (
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.45rem' }}>
+              {project.featured ? (
+                <span className="split-project-card__problem-label" style={{ margin: 0 }}>
+                  Featured
+                </span>
+              ) : null}
+              {project.category ? (
+                <span style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--color-slate-navy)' }}>
+                  {project.category}
+                </span>
+              ) : null}
+            </div>
+          ) : null}
           <h2 className="showcase-card__title">{project.title}</h2>
 
           {description ? (

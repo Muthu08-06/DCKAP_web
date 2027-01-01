@@ -1,45 +1,48 @@
 import { useCallback, useEffect, useState } from 'react';
+import { Link } from 'react-router';
+import { ApplicationsPanel } from '../components/admin/ApplicationsPanel.jsx';
+import { DashboardOverview } from '../components/admin/DashboardOverview.jsx';
+import { MediaLibraryPanel } from '../components/admin/MediaLibraryPanel.jsx';
+import { SiteSettingsPanel } from '../components/admin/SiteSettingsPanel.jsx';
 import { Button } from '../components/ui/Button.jsx';
-import { homeData } from '../data/home.js';
+import { Modal } from '../components/ui/Modal.jsx';
+import { siteConfig } from '../data/siteConfig.js';
 import { useDocumentTitle } from '../hooks/useDocumentTitle.js';
 import {
+  checkIsAdmin,
   deleteRow,
-  getPublicRowById,
+  deleteStorageObject,
+  extractStorageObjectPath,
   getStoredSession,
+  isSafeHttpUrl,
+  isSessionExpired,
   isSupabaseConfigured,
   listRows,
+  refreshSession,
   signInWithPassword,
   signOut,
   uploadImage,
   upsertRow,
-  upsertSingleton,
 } from '../lib/supabase.js';
 import './AdminPage.css';
 
 const TABS = [
-  { id: 'home', label: 'Home Page Management' },
-  { id: 'projects', label: 'Projects' },
-  { id: 'events', label: 'Events' },
-  { id: 'activities', label: 'Activities' },
+  { id: 'overview', label: 'Overview', desc: 'Live summary of content, drafts, and incoming applications.' },
+  { id: 'applications', label: 'Applications', desc: 'Review incoming applications, update statuses, add internal notes, and send updates.' },
+  { id: 'projects', label: 'Projects', desc: 'Create, edit, preview, publish, and organize student project showcases.' },
+  { id: 'events', label: 'Events', desc: 'Manage featured events, external links, counters, and archive images.' },
+  { id: 'activities', label: 'Activities', desc: 'Manage visits, workshops, details, and expandable media galleries.' },
+  { id: 'media', label: 'Media Library', desc: 'Upload, search, reuse, and safely delete media in dckap-media.' },
+  { id: 'home', label: 'Site Settings', desc: 'Manage Hero announcement, SEO, branding, contact info, and social links.' },
 ];
-
-const EMPTY_HOME = {
-  id: 'home',
-  heading: `${homeData.headline} ${homeData.headlineAccent}`,
-  description: homeData.announcement,
-  application_status: 'open',
-  opening_date: '',
-  closing_deadline: homeData.deadline.value,
-  registration_url: homeData.registrationUrl,
-  cta_text: homeData.ctaLabel,
-  cta_visible: true,
-};
 
 const EMPTY_ITEMS = {
   projects: {
     title: '',
     short_desc: '',
     problem: '',
+    category: '',
+    featured: false,
     images: [],
     team_members: [],
     media: [],
@@ -83,6 +86,12 @@ function normalizeArray(raw) {
   return [];
 }
 
+function extractUrlsFromArray(raw) {
+  return normalizeArray(raw)
+    .map((entry) => (typeof entry === 'string' ? entry.trim() : (entry?.url || entry?.src || '').trim()))
+    .filter(Boolean);
+}
+
 function isVideoFile(file) {
   if (file?.type && file.type.startsWith('video/')) return true;
   return /\.(mp4|webm|ogg|mov|m4v)$/i.test(file?.name || '');
@@ -95,104 +104,227 @@ function isVideoUrl(url) {
 function isValidOptionalUrl(value) {
   const trimmed = (value || '').trim();
   if (!trimmed) return true;
-  try {
-    const parsed = new URL(trimmed);
-    return parsed.protocol === 'https:' || parsed.protocol === 'http:';
-  } catch {
-    return false;
+  return isSafeHttpUrl(trimmed);
+}
+
+function TabIcon({ id }) {
+  const props = {
+    width: 18,
+    height: 18,
+    viewBox: '0 0 24 24',
+    fill: 'none',
+    stroke: 'currentColor',
+    strokeWidth: 1.9,
+    strokeLinecap: 'round',
+    strokeLinejoin: 'round',
+    'aria-hidden': true,
+  };
+  switch (id) {
+    case 'applications':
+      return (
+        <svg {...props}>
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+          <polyline points="14 2 14 8 20 8" />
+          <line x1="8" y1="13" x2="16" y2="13" />
+          <line x1="8" y1="17" x2="13" y2="17" />
+        </svg>
+      );
+    case 'home':
+      return (
+        <svg {...props}>
+          <path d="M3 9.5 12 3l9 6.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9.5Z" />
+          <path d="M9 21V12h6v9" />
+        </svg>
+      );
+    case 'projects':
+      return (
+        <svg {...props}>
+          <rect x="3" y="3" width="7" height="7" rx="1" />
+          <rect x="14" y="3" width="7" height="7" rx="1" />
+          <rect x="3" y="14" width="7" height="7" rx="1" />
+          <rect x="14" y="14" width="7" height="7" rx="1" />
+        </svg>
+      );
+    case 'events':
+      return (
+        <svg {...props}>
+          <rect x="3" y="4" width="18" height="18" rx="2" />
+          <line x1="16" y1="2" x2="16" y2="6" />
+          <line x1="8" y1="2" x2="8" y2="6" />
+          <line x1="3" y1="10" x2="21" y2="10" />
+        </svg>
+      );
+    case 'activities':
+      return (
+        <svg {...props}>
+          <rect x="3" y="3" width="18" height="18" rx="2" />
+          <circle cx="8.5" cy="8.5" r="1.5" />
+          <polyline points="21 15 16 10 5 21" />
+        </svg>
+      );
+    default:
+      return null;
   }
 }
 
 export default function AdminPage() {
-  useDocumentTitle('Admin Dashboard', 'Content management for DCKAP Incubation Centre.');
+  useDocumentTitle(
+    'Admin Console',
+    'Authorized content management console for DCKAP Incubation Centre.',
+    { noIndex: true },
+  );
 
+  // authState: 'unconfigured' | 'signed_out' | 'verifying' | 'unauthorized' | 'authorized'
+  const [authState, setAuthState] = useState(() => {
+    if (!isSupabaseConfigured) return 'unconfigured';
+    return getStoredSession()?.access_token ? 'verifying' : 'signed_out';
+  });
   const [session, setSession] = useState(() => getStoredSession());
-  const [activeTab, setActiveTab] = useState('projects');
+  const [activeTab, setActiveTab] = useState('overview');
+  const [previewItem, setPreviewItem] = useState(null);
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [signingIn, setSigningIn] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
+  const [sessionExpired, setSessionExpired] = useState(false);
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
 
   const [draft, setDraft] = useState(EMPTY_ITEMS.projects);
-  const [homeDraft, setHomeDraft] = useState(EMPTY_HOME);
   const [confirmDeleteId, setConfirmDeleteId] = useState(null);
+  const [pendingMediaDeletes, setPendingMediaDeletes] = useState([]);
 
   const token = session?.access_token || null;
 
-  const loadTab = useCallback(
-    async (tab) => {
-      if (!isSupabaseConfigured || !token) return;
-      setLoading(true);
-      setError('');
-      try {
-        if (tab === 'home') {
-          const row = await getPublicRowById('site_settings', 'home');
-          if (row) {
-            setHomeDraft({
-              ...EMPTY_HOME,
-              ...row,
-              cta_visible: Boolean(row.cta_visible),
-            });
-          } else {
-            setHomeDraft(EMPTY_HOME);
-          }
-          setItems([]);
-        } else {
-          const data = await listRows(tab, token);
-          setItems(Array.isArray(data) ? data : []);
-        }
-      } catch (err) {
-        setError(err.message);
-      } finally {
-        setLoading(false);
-      }
-    },
-    [token],
-  );
+  function queueMediaDelete(url) {
+    if (!url || !extractStorageObjectPath(url)) return;
+    setPendingMediaDeletes((prev) => (prev.includes(url) ? prev : [...prev, url]));
+  }
 
+  async function cleanupStorageUrls(urls) {
+    const unique = Array.from(new Set(urls.filter((u) => extractStorageObjectPath(u))));
+    if (unique.length === 0) return { failed: [], unauthorized: false };
+    const results = await Promise.all(unique.map((u) => deleteStorageObject(u, token)));
+    const unauthorized = results.some((r) => r.status === 401);
+    const failed = results.filter((r) => !r.ok);
+    return { failed, unauthorized };
+  }
+
+  const handleUnauthorizedSession = useCallback(async (expired = false) => {
+    await signOut(token);
+    setSession(null);
+    setItems([]);
+    setAuthState('signed_out');
+    setSessionExpired(expired);
+    setNotice('');
+    setError(expired ? 'Your session has expired. Please sign in again.' : '');
+  }, [token]);
+
+  // Verify stored session + administrator allowlist on initial load
   useEffect(() => {
     let active = true;
-    if (!isSupabaseConfigured || !token) return undefined;
+    if (!isSupabaseConfigured) return undefined;
 
-    if (activeTab === 'home') {
-      getPublicRowById('site_settings', 'home')
-        .then((row) => {
-          if (!active) return;
-          setHomeDraft(
-            row
-              ? { ...EMPTY_HOME, ...row, cta_visible: Boolean(row.cta_visible) }
-              : EMPTY_HOME,
-          );
-          setItems([]);
-        })
-        .catch((err) => {
-          if (active) setError(err.message);
-        });
-    } else {
-      listRows(activeTab, token)
-        .then((data) => {
-          if (active) setItems(Array.isArray(data) ? data : []);
-        })
-        .catch((err) => {
-          if (active) setError(err.message);
-        });
+    const stored = getStoredSession();
+    if (!stored?.access_token) {
+      return undefined;
     }
+
+    (async () => {
+      try {
+        let validSession = stored;
+        if (isSessionExpired(stored)) {
+          validSession = await refreshSession(stored);
+          if (!active) return;
+          if (!validSession?.access_token) {
+            setSession(null);
+            setSessionExpired(true);
+            setError('Your session has expired. Please sign in again.');
+            setAuthState('signed_out');
+            return;
+          }
+          setSession(validSession);
+        }
+
+        const isAdmin = await checkIsAdmin(validSession.access_token);
+        if (!active) return;
+        setAuthState(isAdmin ? 'authorized' : 'unauthorized');
+      } catch (err) {
+        if (!active) return;
+        if (err?.status === 401) {
+          await signOut(stored.access_token);
+          setSession(null);
+          setSessionExpired(true);
+          setError('Your session has expired. Please sign in again.');
+          setAuthState('signed_out');
+        } else {
+          setAuthState('unauthorized');
+        }
+      }
+    })();
 
     return () => {
       active = false;
     };
-  }, [activeTab, token]);
+  }, []);
+
+  const isCrudTab = activeTab === 'projects' || activeTab === 'events' || activeTab === 'activities';
+
+  const loadTab = useCallback(
+    async (tab) => {
+      if (!isSupabaseConfigured || !token || authState !== 'authorized') return;
+      if (tab !== 'projects' && tab !== 'events' && tab !== 'activities') return;
+      setLoading(true);
+      setError('');
+      try {
+        const data = await listRows(tab, token);
+        setItems(Array.isArray(data) ? data : []);
+      } catch (err) {
+        if (err?.status === 401) {
+          await handleUnauthorizedSession(true);
+        } else {
+          setError(err.message || 'Unable to load records.');
+        }
+      } finally {
+        setLoading(false);
+      }
+    },
+    [token, authState, handleUnauthorizedSession],
+  );
+
+  useEffect(() => {
+    if (authState !== 'authorized' || !token || !isCrudTab) return undefined;
+    let active = true;
+    listRows(activeTab, token)
+      .then((data) => {
+        if (!active) return;
+        setItems(Array.isArray(data) ? data : []);
+        setError('');
+      })
+      .catch((err) => {
+        if (!active) return;
+        if (err?.status === 401) {
+          handleUnauthorizedSession(true);
+        } else {
+          setError(err.message || 'Unable to load records.');
+        }
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [activeTab, authState, token, isCrudTab, handleUnauthorizedSession]);
 
   function handleTabChange(nextTab) {
     setActiveTab(nextTab);
     setError('');
     setNotice('');
     setConfirmDeleteId(null);
-    if (nextTab !== 'home') {
+    setPendingMediaDeletes([]);
+    if (nextTab === 'projects' || nextTab === 'events' || nextTab === 'activities') {
       setDraft(EMPTY_ITEMS[nextTab]);
     }
   }
@@ -201,85 +333,53 @@ export default function AdminPage() {
     event.preventDefault();
     setError('');
     setNotice('');
+    setSessionExpired(false);
+    setSigningIn(true);
+
     try {
       const newSession = await signInWithPassword(email.trim(), password);
       setSession(newSession);
       setPassword('');
+      setAuthState('verifying');
+
+      const isAdmin = await checkIsAdmin(newSession.access_token);
+      setAuthState(isAdmin ? 'authorized' : 'unauthorized');
     } catch (err) {
-      setError(err.message);
+      setError(err.message || 'Sign-in failed.');
+      setAuthState('signed_out');
+    } finally {
+      setSigningIn(false);
     }
   }
 
-  function handleLogout() {
-    signOut();
+  async function handleLogout() {
+    await signOut(token);
     setSession(null);
     setItems([]);
-    setNotice('Signed out.');
-  }
-
-  async function handleHomeSave(event) {
-    event.preventDefault();
     setError('');
-    setNotice('');
-
-    if (!isSupabaseConfigured || !token) {
-      setError('Supabase is not configured yet. Changes cannot be saved.');
-      return;
-    }
-
-    const trimmedUrl = (homeDraft.registration_url || '').trim();
-    if (!isValidOptionalUrl(trimmedUrl)) {
-      setError('Registration form URL must start with http:// or https://');
-      return;
-    }
-
-    setLoading(true);
-    try {
-      await upsertSingleton(
-        'site_settings',
-        {
-          id: 'home',
-          heading: (homeDraft.heading || '').trim(),
-          description: (homeDraft.description || '').trim(),
-          application_status: homeDraft.application_status || 'open',
-          opening_date: (homeDraft.opening_date || '').trim(),
-          closing_deadline: (homeDraft.closing_deadline || '').trim(),
-          registration_url: trimmedUrl,
-          cta_text: (homeDraft.cta_text || '').trim() || 'Submit Your Idea',
-          cta_visible: Boolean(homeDraft.cta_visible),
-          updated_at: new Date().toISOString(),
-        },
-        token,
-      );
-      setNotice('Home page settings saved to Supabase.');
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setLoading(false);
-    }
+    setSessionExpired(false);
+    setNotice('You have been signed out securely.');
+    setAuthState('signed_out');
   }
 
   async function handlePrimaryImageSelect(event) {
     const file = event.target.files?.[0];
     event.target.value = '';
     if (!file) return;
-    if (!isSupabaseConfigured || !token) {
-      setError('Image uploads require Supabase Storage configuration.');
-      return;
-    }
     setUploading(true);
     setError('');
     setNotice('Uploading primary image…');
     try {
       const url = await uploadImage(activeTab, file, token);
-      setDraft((prev) => ({
-        ...prev,
-        images: [url],
-      }));
+      setDraft((prev) => ({ ...prev, images: [url] }));
       setNotice('Primary image uploaded. Click Save Entry to keep changes.');
     } catch (err) {
-      setError(err.message);
-      setNotice('');
+      if (err?.status === 401) {
+        await handleUnauthorizedSession(true);
+      } else {
+        setError(err.message);
+        setNotice('');
+      }
     } finally {
       setUploading(false);
     }
@@ -289,10 +389,6 @@ export default function AdminPage() {
     const files = Array.from(event.target.files || []);
     event.target.value = '';
     if (!files.length) return;
-    if (!isSupabaseConfigured || !token) {
-      setError('Media uploads require Supabase Storage configuration.');
-      return;
-    }
     setUploading(true);
     setError('');
     setNotice(`Uploading ${files.length} file(s)…`);
@@ -313,14 +409,22 @@ export default function AdminPage() {
       }));
       setNotice(`Uploaded ${uploaded.length} file(s). Click Save Entry to keep changes.`);
     } catch (err) {
-      setError(err.message);
-      setNotice('');
+      if (err?.status === 401) {
+        await handleUnauthorizedSession(true);
+      } else {
+        setError(err.message);
+        setNotice('');
+      }
     } finally {
       setUploading(false);
     }
   }
 
   function removeEventImage(index) {
+    const current = normalizeArray(draft.images);
+    const removed = current[index];
+    const removedUrl = typeof removed === 'string' ? removed : removed?.url || removed?.src;
+    queueMediaDelete(removedUrl);
     setDraft((prev) => ({
       ...prev,
       images: normalizeArray(prev.images).filter((_, i) => i !== index),
@@ -331,10 +435,6 @@ export default function AdminPage() {
     const files = Array.from(event.target.files || []);
     event.target.value = '';
     if (!files.length) return;
-    if (!isSupabaseConfigured || !token) {
-      setError('Media uploads require Supabase Storage configuration.');
-      return;
-    }
     setUploading(true);
     setError('');
     setNotice(`Uploading ${files.length} media file(s)…`);
@@ -342,8 +442,7 @@ export default function AdminPage() {
       const uploaded = await Promise.all(
         files.map(async (file) => {
           const url = await uploadImage('projects/media', file, token);
-          const type = isVideoFile(file) ? 'video' : 'image';
-          return { url, type, name: file.name };
+          return { url, type: isVideoFile(file) ? 'video' : 'image', name: file.name };
         }),
       );
       setDraft((prev) => ({
@@ -352,21 +451,28 @@ export default function AdminPage() {
       }));
       setNotice(`Uploaded ${uploaded.length} media file(s). Click Save Entry to keep changes.`);
     } catch (err) {
-      setError(err.message);
-      setNotice('');
+      if (err?.status === 401) {
+        await handleUnauthorizedSession(true);
+      } else {
+        setError(err.message);
+        setNotice('');
+      }
     } finally {
       setUploading(false);
     }
   }
 
   function removeMediaItem(index) {
+    const current = normalizeArray(draft.media);
+    const removed = current[index];
+    const removedUrl = typeof removed === 'string' ? removed : removed?.url || removed?.src;
+    queueMediaDelete(removedUrl);
     setDraft((prev) => ({
       ...prev,
       media: normalizeArray(prev.media).filter((_, i) => i !== index),
     }));
   }
 
-  // Team members
   function addTeamMember() {
     setDraft((prev) => ({
       ...prev,
@@ -390,7 +496,6 @@ export default function AdminPage() {
     }));
   }
 
-  // Event counters/stats
   function addStat() {
     setDraft((prev) => ({
       ...prev,
@@ -421,11 +526,6 @@ export default function AdminPage() {
 
     if (uploading) {
       setError('Please wait for file uploads to finish before saving.');
-      return;
-    }
-
-    if (!isSupabaseConfigured || !token) {
-      setError('Supabase is not configured yet. Changes cannot be saved.');
       return;
     }
 
@@ -490,6 +590,8 @@ export default function AdminPage() {
         title: trimmedTitle,
         short_desc: trimmedDesc,
         problem: (draft.problem || '').trim(),
+        category: (draft.category || '').trim(),
+        featured: Boolean(draft.featured),
         images: [primaryImages[0]],
         team_members: cleanedMembers,
         media: cleanedMedia,
@@ -543,34 +645,77 @@ export default function AdminPage() {
     setLoading(true);
     try {
       await upsertRow(activeTab, payload, token);
-      setNotice(draft.id ? 'Updated successfully in Supabase.' : 'Saved successfully to Supabase.');
+      const urlsToCleanup = [...pendingMediaDeletes];
+      setPendingMediaDeletes([]);
+      const { failed, unauthorized } = await cleanupStorageUrls(urlsToCleanup);
+      if (unauthorized) {
+        await handleUnauthorizedSession(true);
+        return;
+      }
+      if (failed.length > 0) {
+        setNotice(draft.id ? 'Entry updated successfully.' : 'Entry created successfully.');
+        setError(
+          `Entry saved, but ${failed.length} removed file(s) could not be deleted from Storage. Remove them manually in Supabase Storage.`,
+        );
+      } else {
+        setNotice(draft.id ? 'Entry updated successfully.' : 'Entry created successfully.');
+      }
       setDraft(EMPTY_ITEMS[activeTab]);
       await loadTab(activeTab);
     } catch (err) {
-      setError(err.message);
+      if (err?.status === 401) {
+        await handleUnauthorizedSession(true);
+      } else {
+        setError(err.message || 'Failed to save entry.');
+      }
     } finally {
       setLoading(false);
     }
   }
 
   async function handleDelete(id) {
-    if (!isSupabaseConfigured || !token) return;
     setLoading(true);
     setError('');
+    const targetItem = items.find((item) => item.id === id);
+    const mediaUrls = targetItem
+      ? [
+          ...extractUrlsFromArray(targetItem.images),
+          ...extractUrlsFromArray(targetItem.media),
+        ]
+      : [];
     try {
       await deleteRow(activeTab, id, token);
       setConfirmDeleteId(null);
-      setNotice('Record deleted.');
+      const { failed, unauthorized } = await cleanupStorageUrls(mediaUrls);
+      if (unauthorized) {
+        await handleUnauthorizedSession(true);
+        return;
+      }
+      if (failed.length > 0) {
+        setNotice('Record deleted from database.');
+        setError(
+          `Record deleted, but ${failed.length} associated file(s) could not be removed from Storage and may be orphaned.`,
+        );
+      } else {
+        setNotice(
+          mediaUrls.length > 0
+            ? 'Entry and associated Storage media deleted.'
+            : 'Entry deleted.',
+        );
+      }
       await loadTab(activeTab);
     } catch (err) {
-      setError(err.message);
+      if (err?.status === 401) {
+        await handleUnauthorizedSession(true);
+      } else {
+        setError(err.message || 'Failed to delete entry.');
+      }
     } finally {
       setLoading(false);
     }
   }
 
   async function togglePublish(item) {
-    if (!isSupabaseConfigured || !token) return;
     setLoading(true);
     setError('');
     try {
@@ -579,10 +724,14 @@ export default function AdminPage() {
         { id: item.id, published: !item.published, updated_at: new Date().toISOString() },
         token,
       );
-      setNotice(`Record ${!item.published ? 'published' : 'unpublished'}.`);
+      setNotice(`Entry ${!item.published ? 'published' : 'moved to drafts'}.`);
       await loadTab(activeTab);
     } catch (err) {
-      setError(err.message);
+      if (err?.status === 401) {
+        await handleUnauthorizedSession(true);
+      } else {
+        setError(err.message || 'Failed to update publish status.');
+      }
     } finally {
       setLoading(false);
     }
@@ -591,6 +740,7 @@ export default function AdminPage() {
   function startEdit(item) {
     setNotice('');
     setError('');
+    setPendingMediaDeletes([]);
     if (activeTab === 'projects') {
       const normalizedImages = normalizeArray(item.images)
         .map((img) => (typeof img === 'string' ? img : img?.src || img?.url || ''))
@@ -602,6 +752,8 @@ export default function AdminPage() {
         title: item.title || '',
         short_desc: item.short_desc || '',
         problem: item.problem || '',
+        category: item.category || '',
+        featured: Boolean(item.featured),
         published: Boolean(item.published),
         images: normalizedImages,
         team_members: normalizeArray(item.team_members).map((member) => ({
@@ -643,6 +795,7 @@ export default function AdminPage() {
     }
   }
 
+  const activeTabMeta = TABS.find((t) => t.id === activeTab) || TABS[0];
   const primaryProjectImage =
     activeTab === 'projects' && normalizeArray(draft.images)[0]
       ? typeof normalizeArray(draft.images)[0] === 'string'
@@ -650,355 +803,491 @@ export default function AdminPage() {
         : normalizeArray(draft.images)[0]?.src || normalizeArray(draft.images)[0]?.url
       : null;
 
+  // 1. Unconfigured / Verifying / Signed-Out / Unauthorized standalone auth screens
+  if (authState !== 'authorized') {
+    return (
+      <div className="admin-auth-shell">
+        <div className="admin-auth-panel">
+          <div className="admin-auth-brand">
+            <img
+              src={siteConfig.logos.dckap.src}
+              alt={siteConfig.logos.dckap.alt}
+              className="admin-auth-logo"
+            />
+            <span className="admin-auth-badge">Admin Console</span>
+          </div>
+
+          {authState === 'unconfigured' ? (
+            <>
+              <h1 className="admin-auth-title">Configuration Required</h1>
+              <p className="admin-auth-copy">
+                Supabase environment variables (<code>VITE_SUPABASE_URL</code> and{' '}
+                <code>VITE_SUPABASE_ANON_KEY</code>) are not configured for this build.
+                The administrator console is locked until configured.
+              </p>
+              <div className="admin-auth-footer">
+                <Link to="/" className="admin-back-link">
+                  &larr; Return to public website
+                </Link>
+              </div>
+            </>
+          ) : authState === 'verifying' ? (
+            <div className="admin-verifying" role="status" aria-live="polite">
+              <span className="admin-spinner" aria-hidden="true" />
+              <h1 className="admin-auth-title">Verifying Access</h1>
+              <p className="admin-auth-copy">
+                Checking administrator authorization against the database allowlist…
+              </p>
+            </div>
+          ) : authState === 'unauthorized' ? (
+            <>
+              <h1 className="admin-auth-title admin-auth-title--danger">Access Denied</h1>
+              <p className="admin-auth-copy">
+                Your account is authenticated, but it is <strong>not authorized</strong>{' '}
+                in <code>public.admin_users</code>. Please contact the DCKAP Incubation
+                Centre administrator if you need access.
+              </p>
+              <div className="admin-auth-actions">
+                <Button type="button" variant="primary" onClick={handleLogout}>
+                  Sign Out
+                </Button>
+                <Link to="/" className="admin-back-link">
+                  &larr; Return to public website
+                </Link>
+              </div>
+            </>
+          ) : (
+            <>
+              <h1 className="admin-auth-title">Administrator Sign In</h1>
+              <p className="admin-auth-copy">
+                Restricted content management workspace for DCKAP Incubation Centre.
+                Authorization is enforced by Supabase Auth and Row Level Security.
+              </p>
+
+              {sessionExpired ? (
+                <div className="admin-alert admin-alert--warning" role="alert">
+                  Your session has expired. Please sign in again to continue.
+                </div>
+              ) : null}
+
+              {error && !sessionExpired ? (
+                <div className="admin-alert admin-alert--error" role="alert">
+                  {error}
+                </div>
+              ) : null}
+
+              {notice ? (
+                <div className="admin-alert admin-alert--success" role="status">
+                  {notice}
+                </div>
+              ) : null}
+
+              <form className="admin-form" onSubmit={handleLogin}>
+                <label className="admin-field">
+                  <span>Email address</span>
+                  <input
+                    type="email"
+                    required
+                    autoComplete="username"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="admin@dckap.com"
+                  />
+                </label>
+                <label className="admin-field">
+                  <span>Password</span>
+                  <input
+                    type="password"
+                    required
+                    autoComplete="current-password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="Enter your password"
+                  />
+                </label>
+                <Button type="submit" variant="primary" disabled={signingIn} className="admin-submit-full">
+                  {signingIn ? 'Signing In…' : 'Sign In to Console'}
+                </Button>
+              </form>
+
+              <div className="admin-auth-footer">
+                <Link to="/" className="admin-back-link">
+                  &larr; Return to public website
+                </Link>
+              </div>
+            </>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  // 2. Authorized standalone dashboard with sidebar
   return (
-    <div className="admin-page">
-      <div className="container">
-        <header className="admin-header">
+    <div className="admin-shell">
+      <aside className="admin-sidebar" aria-label="Admin navigation">
+        <div className="admin-sidebar__brand">
+          <div className="admin-sidebar__logo-box">
+            <img
+              src={siteConfig.logos.dckap.src}
+              alt={siteConfig.logos.dckap.alt}
+              className="admin-sidebar__logo"
+            />
+          </div>
+          <span className="admin-sidebar__label">Admin Console</span>
+        </div>
+
+        <nav className="admin-nav" role="tablist" aria-label="Content sections">
+          {TABS.map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              role="tab"
+              aria-selected={activeTab === tab.id}
+              className={`admin-nav__item ${activeTab === tab.id ? 'admin-nav__item--active' : ''}`.trim()}
+              onClick={() => handleTabChange(tab.id)}
+            >
+              <TabIcon id={tab.id} />
+              <span>{tab.label}</span>
+            </button>
+          ))}
+        </nav>
+
+        <div className="admin-sidebar__footer">
+          <Link to="/" className="admin-sidebar__link">
+            View Public Site
+          </Link>
+          <button type="button" className="admin-sidebar__signout" onClick={handleLogout}>
+            Sign Out
+          </button>
+        </div>
+      </aside>
+
+      <div className="admin-main">
+        <header className="admin-topbar">
           <div>
             <span className="admin-eyebrow">Content Management</span>
-            <h1 className="admin-title">Admin Dashboard</h1>
-            <p className="admin-subtitle">
-              Manage Home announcements, Projects, Events, and Activities backed by Supabase.
-            </p>
+            <h1 className="admin-title">{activeTabMeta.label}</h1>
+            <p className="admin-subtitle">{activeTabMeta.desc}</p>
           </div>
-          {session ? (
-            <Button type="button" variant="outline" onClick={handleLogout}>
-              Sign Out
-            </Button>
-          ) : null}
+          <div className="admin-topbar__meta">
+            {isCrudTab ? (
+              <span className="admin-count-badge">
+                {items.length} {items.length === 1 ? 'record' : 'records'}
+              </span>
+            ) : null}
+          </div>
         </header>
 
-        {!isSupabaseConfigured ? (
-          <div className="admin-banner" role="status">
-            <strong>Supabase setup required (Read-only preview).</strong>
-            <p>
-              Environment variables <code>VITE_SUPABASE_URL</code> and{' '}
-              <code>VITE_SUPABASE_ANON_KEY</code> are not configured. No edits
-              can be saved persistently until Supabase is connected.
-            </p>
+        {error ? (
+          <div className="admin-alert admin-alert--error" role="alert">
+            {error}
+          </div>
+        ) : null}
+        {notice ? (
+          <div className="admin-alert admin-alert--success" role="status">
+            {notice}
           </div>
         ) : null}
 
-        {isSupabaseConfigured && !session ? (
-          <section className="admin-auth-card">
-            <h2>Administrator Sign In</h2>
-            <p>
-              Only authenticated administrators listed in{' '}
-              <code>admin_users</code> can edit or publish content.
-            </p>
-            <form className="admin-form" onSubmit={handleLogin}>
-              <label className="admin-field">
-                <span>Email</span>
-                <input
-                  type="email"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="admin@dckap.com"
-                />
-              </label>
-              <label className="admin-field">
-                <span>Password</span>
-                <input
-                  type="password"
-                  required
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                />
-              </label>
-              {error ? <p className="admin-error" role="alert">{error}</p> : null}
-              <Button type="submit" variant="primary">
-                Sign In
-              </Button>
-            </form>
-          </section>
+        {activeTab === 'overview' ? (
+          <DashboardOverview
+            token={token}
+            onUnauthorized={() => handleUnauthorizedSession(true)}
+            onNavigateTab={handleTabChange}
+          />
+        ) : activeTab === 'applications' ? (
+          <ApplicationsPanel
+            token={token}
+            onUnauthorized={() => handleUnauthorizedSession(true)}
+            onStatusMessage={(msg) => setNotice(msg)}
+          />
+        ) : activeTab === 'media' ? (
+          <MediaLibraryPanel
+            token={token}
+            onUnauthorized={() => handleUnauthorizedSession(true)}
+            onStatusMessage={(msg) => setNotice(msg)}
+          />
+        ) : activeTab === 'home' ? (
+          <SiteSettingsPanel
+            token={token}
+            onUnauthorized={() => handleUnauthorizedSession(true)}
+            onStatusMessage={(msg) => setNotice(msg)}
+          />
         ) : (
-          <div className="admin-workspace">
-            <div className="admin-tabs" role="tablist" aria-label="Content sections">
-              {TABS.map((tab) => (
-                <button
-                  key={tab.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={activeTab === tab.id}
-                  className={`admin-tab ${activeTab === tab.id ? 'admin-tab--active' : ''}`.trim()}
-                  onClick={() => handleTabChange(tab.id)}
-                >
-                  {tab.label}
-                </button>
-              ))}
-            </div>
+          <div className="admin-grid">
+            <section className="admin-panel">
+              <h2 className="admin-panel__title">
+                {draft.id ? 'Edit' : 'Add'} {activeTab.slice(0, -1)}
+              </h2>
+              <form className="admin-form" onSubmit={handleSave} noValidate>
+                <label className="admin-field">
+                  <span>
+                    {activeTab === 'projects'
+                      ? 'Project Title *'
+                      : activeTab === 'events'
+                        ? 'Event Title *'
+                        : 'Activity Title *'}
+                  </span>
+                  <input
+                    type="text"
+                    value={draft.title}
+                    onChange={(e) => setDraft({ ...draft, title: e.target.value })}
+                  />
+                </label>
 
-            {error ? <p className="admin-error" role="alert">{error}</p> : null}
-            {notice ? <p className="admin-notice" role="status">{notice}</p> : null}
-
-            {activeTab === 'home' ? (
-              <section className="admin-panel" style={{ maxWidth: '720px' }}>
-                <h2 className="admin-panel__title">Home Page Management</h2>
-                <form className="admin-form" onSubmit={handleHomeSave} noValidate>
-                  <label className="admin-field">
-                    <span>Main Hero Heading</span>
-                    <input
-                      type="text"
-                      value={homeDraft.heading}
-                      onChange={(e) =>
-                        setHomeDraft({ ...homeDraft, heading: e.target.value })
-                      }
-                    />
-                  </label>
-
-                  <label className="admin-field">
-                    <span>Hero / Announcement Description</span>
-                    <textarea
-                      rows="3"
-                      value={homeDraft.description}
-                      onChange={(e) =>
-                        setHomeDraft({ ...homeDraft, description: e.target.value })
-                      }
-                    />
-                  </label>
-
-                  <label className="admin-field">
-                    <span>Application Status</span>
-                    <select
-                      value={homeDraft.application_status}
-                      onChange={(e) =>
-                        setHomeDraft({
-                          ...homeDraft,
-                          application_status: e.target.value,
-                        })
-                      }
-                    >
-                      <option value="open">Open</option>
-                      <option value="upcoming">Upcoming</option>
-                      <option value="closed">Closed</option>
-                    </select>
-                  </label>
-
+                {activeTab === 'events' ? (
                   <div className="admin-form__row">
                     <label className="admin-field">
-                      <span>Opening Date (Optional)</span>
+                      <span>Tamil / Regional Subtitle (Optional)</span>
                       <input
                         type="text"
-                        placeholder="e.g., 1 January 2027"
-                        value={homeDraft.opening_date}
-                        onChange={(e) =>
-                          setHomeDraft({ ...homeDraft, opening_date: e.target.value })
-                        }
+                        value={draft.tamil_title || ''}
+                        onChange={(e) => setDraft({ ...draft, tamil_title: e.target.value })}
                       />
                     </label>
                     <label className="admin-field">
-                      <span>Closing Date / Deadline</span>
+                      <span>Status / Category Label (Optional)</span>
                       <input
                         type="text"
-                        placeholder="e.g., 31 January 2027."
-                        value={homeDraft.closing_deadline}
-                        onChange={(e) =>
-                          setHomeDraft({
-                            ...homeDraft,
-                            closing_deadline: e.target.value,
-                          })
-                        }
+                        placeholder="e.g., Past Event Archive"
+                        value={draft.status_label || ''}
+                        onChange={(e) => setDraft({ ...draft, status_label: e.target.value })}
                       />
                     </label>
                   </div>
+                ) : null}
 
-                  <label className="admin-field">
-                    <span>Application Form URL</span>
-                    <input
-                      type="url"
-                      placeholder="https://forms.gle/..."
-                      value={homeDraft.registration_url}
-                      onChange={(e) =>
-                        setHomeDraft({
-                          ...homeDraft,
-                          registration_url: e.target.value,
-                        })
-                      }
-                    />
-                  </label>
+                <label className="admin-field">
+                  <span>
+                    {activeTab === 'projects' ? 'Project Description *' : 'Description'}
+                  </span>
+                  <textarea
+                    rows={activeTab === 'projects' ? 4 : 3}
+                    value={draft.short_desc}
+                    onChange={(e) => setDraft({ ...draft, short_desc: e.target.value })}
+                  />
+                </label>
 
-                  <label className="admin-field">
-                    <span>Primary CTA Text</span>
-                    <input
-                      type="text"
-                      value={homeDraft.cta_text}
-                      onChange={(e) =>
-                        setHomeDraft({ ...homeDraft, cta_text: e.target.value })
-                      }
-                    />
-                  </label>
-
-                  <label className="admin-checkbox">
-                    <input
-                      type="checkbox"
-                      checked={Boolean(homeDraft.cta_visible)}
-                      onChange={(e) =>
-                        setHomeDraft({
-                          ...homeDraft,
-                          cta_visible: e.target.checked,
-                        })
-                      }
-                    />
-                    <span>Show primary CTA button on Home page</span>
-                  </label>
-
-                  {error ? <p className="admin-error" role="alert">{error}</p> : null}
-                  {notice ? <p className="admin-notice" role="status">{notice}</p> : null}
-
-                  <div className="admin-form__actions">
-                    <Button
-                      type="submit"
-                      variant="primary"
-                      disabled={!isSupabaseConfigured || loading}
-                    >
-                      {loading ? 'Saving…' : 'Save Home Settings'}
-                    </Button>
-                  </div>
-                </form>
-              </section>
-            ) : (
-              <div className="admin-grid">
-                <section className="admin-panel">
-                  <h2 className="admin-panel__title">
-                    {draft.id ? 'Edit' : 'Add'} {activeTab.slice(0, -1)}
-                  </h2>
-                  <form className="admin-form" onSubmit={handleSave} noValidate>
+                {activeTab === 'projects' ? (
+                  <>
                     <label className="admin-field">
-                      <span>
-                        {activeTab === 'projects'
-                          ? 'Project Title *'
-                          : activeTab === 'events'
-                            ? 'Event Title *'
-                            : 'Activity Title *'}
-                      </span>
-                      <input
-                        type="text"
-                        value={draft.title}
-                        onChange={(e) => setDraft({ ...draft, title: e.target.value })}
-                      />
-                    </label>
-
-                    {activeTab === 'events' ? (
-                      <div className="admin-form__row">
-                        <label className="admin-field">
-                          <span>Tamil / Regional Subtitle (Optional)</span>
-                          <input
-                            type="text"
-                            value={draft.tamil_title || ''}
-                            onChange={(e) =>
-                              setDraft({ ...draft, tamil_title: e.target.value })
-                            }
-                          />
-                        </label>
-                        <label className="admin-field">
-                          <span>Status / Category Label (Optional)</span>
-                          <input
-                            type="text"
-                            placeholder="e.g., Past Event Archive"
-                            value={draft.status_label || ''}
-                            onChange={(e) =>
-                              setDraft({ ...draft, status_label: e.target.value })
-                            }
-                          />
-                        </label>
-                      </div>
-                    ) : null}
-
-                    <label className="admin-field">
-                      <span>
-                        {activeTab === 'projects'
-                          ? 'Project Description *'
-                          : 'Description'}
-                      </span>
+                      <span>Problem Being Addressed (Optional)</span>
                       <textarea
-                        rows={activeTab === 'projects' ? 4 : 3}
-                        value={draft.short_desc}
-                        onChange={(e) =>
-                          setDraft({ ...draft, short_desc: e.target.value })
-                        }
+                        rows="3"
+                        value={draft.problem || ''}
+                        onChange={(e) => setDraft({ ...draft, problem: e.target.value })}
                       />
                     </label>
 
-                    {activeTab === 'projects' ? (
-                      <>
-                        <label className="admin-field">
-                          <span>Problem Being Addressed (Optional)</span>
-                          <textarea
-                            rows="3"
-                            value={draft.problem || ''}
-                            onChange={(e) =>
-                              setDraft({ ...draft, problem: e.target.value })
-                            }
-                          />
-                        </label>
+                    <div className="admin-form__row">
+                      <label className="admin-field">
+                        <span>Category (Optional)</span>
+                        <input
+                          type="text"
+                          placeholder="e.g., AI, IoT, FinTech, HealthTech"
+                          value={draft.category || ''}
+                          onChange={(e) => setDraft({ ...draft, category: e.target.value })}
+                        />
+                      </label>
+                      <label className="admin-checkbox" style={{ alignSelf: 'end', paddingBottom: '0.65rem' }}>
+                        <input
+                          type="checkbox"
+                          checked={Boolean(draft.featured)}
+                          onChange={(e) => setDraft({ ...draft, featured: e.target.checked })}
+                        />
+                        <span>Feature this project</span>
+                      </label>
+                    </div>
 
-                        {/* Primary Project Image (required) */}
-                        <div className="admin-field">
-                          <span>Primary Project Image *</span>
-                          {primaryProjectImage ? (
-                            <div className="admin-preview-card">
-                              <img
-                                src={primaryProjectImage}
-                                alt="Primary project preview"
-                                className="admin-preview-img"
+                    <div className="admin-field">
+                      <span>Primary Project Image * (JPG/PNG/WebP/GIF/AVIF, max 10 MB)</span>
+                      {primaryProjectImage ? (
+                        <div className="admin-preview-card">
+                          <img
+                            src={primaryProjectImage}
+                            alt="Primary project preview"
+                            className="admin-preview-img"
+                          />
+                          <button
+                            type="button"
+                            className="admin-danger admin-inline-btn"
+                            onClick={() => {
+                              queueMediaDelete(primaryProjectImage);
+                              setDraft({ ...draft, images: [] });
+                            }}
+                          >
+                            Remove Image
+                          </button>
+                        </div>
+                      ) : null}
+                      <input
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp,image/gif,image/avif"
+                        disabled={loading || uploading}
+                        onChange={handlePrimaryImageSelect}
+                      />
+                    </div>
+
+                    <div className="admin-field">
+                      <div className="admin-subhead">
+                        <span>Team Members (Optional)</span>
+                        <button type="button" className="admin-add-btn" onClick={addTeamMember}>
+                          + Add Member
+                        </button>
+                      </div>
+
+                      {normalizeArray(draft.team_members).length === 0 ? (
+                        <p className="admin-muted">No team members added yet.</p>
+                      ) : (
+                        <div className="admin-repeat-list">
+                          {normalizeArray(draft.team_members).map((member, idx) => (
+                            <div key={idx} className="admin-member-row">
+                              <input
+                                type="text"
+                                placeholder="Member name *"
+                                value={member.name || ''}
+                                onChange={(e) => updateTeamMember(idx, 'name', e.target.value)}
+                              />
+                              <input
+                                type="url"
+                                placeholder="LinkedIn URL (optional)"
+                                value={member.linkedin_url || ''}
+                                onChange={(e) =>
+                                  updateTeamMember(idx, 'linkedin_url', e.target.value)
+                                }
                               />
                               <button
                                 type="button"
                                 className="admin-danger admin-inline-btn"
-                                onClick={() => setDraft({ ...draft, images: [] })}
+                                onClick={() => removeTeamMember(idx)}
                               >
-                                Remove Image
+                                Remove
                               </button>
                             </div>
-                          ) : null}
+                          ))}
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="admin-field">
+                      <span>Additional Media — Images (10 MB) &amp; Videos (50 MB)</span>
+                      <input
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp,image/gif,image/avif,video/mp4,video/webm,video/ogg,video/quicktime"
+                        multiple
+                        disabled={loading || uploading}
+                        onChange={handleProjectMediaSelect}
+                      />
+                      {normalizeArray(draft.media).length > 0 ? (
+                        <ul className="admin-media-list">
+                          {normalizeArray(draft.media).map((item, idx) => (
+                            <li key={`${item.url}-${idx}`} className="admin-media-item">
+                              {item.type === 'video' ? (
+                                <span className="admin-media-badge">Video</span>
+                              ) : (
+                                <img
+                                  src={item.url}
+                                  alt={`Project media ${idx + 1}`}
+                                  className="admin-media-thumb"
+                                />
+                              )}
+                              <span className="admin-media-name">{item.name || item.url}</span>
+                              <button
+                                type="button"
+                                className="admin-danger admin-inline-btn"
+                                onClick={() => removeMediaItem(idx)}
+                              >
+                                Remove
+                              </button>
+                            </li>
+                          ))}
+                        </ul>
+                      ) : null}
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <div className="admin-form__row">
+                      <label className="admin-field">
+                        <span>Date</span>
+                        <input
+                          type="text"
+                          value={draft.date || ''}
+                          onChange={(e) => setDraft({ ...draft, date: e.target.value })}
+                          placeholder="e.g., 25–26 September 2026"
+                        />
+                      </label>
+                      <label className="admin-field">
+                        <span>Venue / Location</span>
+                        <input
+                          type="text"
+                          value={draft.location || ''}
+                          onChange={(e) => setDraft({ ...draft, location: e.target.value })}
+                        />
+                      </label>
+                    </div>
+
+                    {activeTab === 'events' ? (
+                      <>
+                        <label className="admin-field">
+                          <span>Organisers (Optional)</span>
                           <input
-                            type="file"
-                            accept="image/*"
-                            disabled={!isSupabaseConfigured || loading || uploading}
-                            onChange={handlePrimaryImageSelect}
+                            type="text"
+                            value={draft.organisers || ''}
+                            onChange={(e) => setDraft({ ...draft, organisers: e.target.value })}
                           />
+                        </label>
+                        <div className="admin-form__row">
+                          <label className="admin-field">
+                            <span>Official Event Website URL (Optional)</span>
+                            <input
+                              type="url"
+                              placeholder="https://..."
+                              value={draft.official_url || ''}
+                              onChange={(e) => setDraft({ ...draft, official_url: e.target.value })}
+                            />
+                          </label>
+                          <label className="admin-field">
+                            <span>Event Recap URL (Optional)</span>
+                            <input
+                              type="url"
+                              placeholder="https://..."
+                              value={draft.recap_url || ''}
+                              onChange={(e) => setDraft({ ...draft, recap_url: e.target.value })}
+                            />
+                          </label>
                         </div>
 
-                        {/* Team Members */}
                         <div className="admin-field">
                           <div className="admin-subhead">
-                            <span>Team Members (Optional)</span>
-                            <button
-                              type="button"
-                              className="admin-add-btn"
-                              onClick={addTeamMember}
-                            >
-                              + Add Member
+                            <span>Event Counters / Statistics (Optional)</span>
+                            <button type="button" className="admin-add-btn" onClick={addStat}>
+                              + Add Counter
                             </button>
                           </div>
-
-                          {normalizeArray(draft.team_members).length === 0 ? (
-                            <p className="admin-muted">No team members added yet.</p>
+                          {normalizeArray(draft.stats).length === 0 ? (
+                            <p className="admin-muted">No counters added yet.</p>
                           ) : (
                             <div className="admin-repeat-list">
-                              {normalizeArray(draft.team_members).map((member, idx) => (
+                              {normalizeArray(draft.stats).map((stat, idx) => (
                                 <div key={idx} className="admin-member-row">
                                   <input
                                     type="text"
-                                    placeholder="Member name *"
-                                    value={member.name || ''}
-                                    onChange={(e) =>
-                                      updateTeamMember(idx, 'name', e.target.value)
-                                    }
+                                    placeholder="Value (e.g., 600+)"
+                                    value={stat.value || ''}
+                                    onChange={(e) => updateStat(idx, 'value', e.target.value)}
                                   />
                                   <input
-                                    type="url"
-                                    placeholder="LinkedIn URL (optional)"
-                                    value={member.linkedin_url || ''}
-                                    onChange={(e) =>
-                                      updateTeamMember(idx, 'linkedin_url', e.target.value)
-                                    }
+                                    type="text"
+                                    placeholder="Label (e.g., Participants)"
+                                    value={stat.label || ''}
+                                    onChange={(e) => updateStat(idx, 'label', e.target.value)}
                                   />
                                   <button
                                     type="button"
                                     className="admin-danger admin-inline-btn"
-                                    onClick={() => removeTeamMember(idx)}
+                                    onClick={() => removeStat(idx)}
                                   >
                                     Remove
                                   </button>
@@ -1007,316 +1296,199 @@ export default function AdminPage() {
                             </div>
                           )}
                         </div>
-
-                        {/* Optional Additional Project Media */}
-                        <div className="admin-field">
-                          <span>
-                            Additional Project Media — Images &amp; Videos (Optional)
-                          </span>
-                          <input
-                            type="file"
-                            accept="image/*,video/*"
-                            multiple
-                            disabled={!isSupabaseConfigured || loading || uploading}
-                            onChange={handleProjectMediaSelect}
-                          />
-
-                          {normalizeArray(draft.media).length > 0 ? (
-                            <ul className="admin-media-list">
-                              {normalizeArray(draft.media).map((item, idx) => (
-                                <li key={`${item.url}-${idx}`} className="admin-media-item">
-                                  {item.type === 'video' ? (
-                                    <span className="admin-media-badge">Video</span>
-                                  ) : (
-                                    <img
-                                      src={item.url}
-                                      alt={`Project media ${idx + 1}`}
-                                      className="admin-media-thumb"
-                                    />
-                                  )}
-                                  <button
-                                    type="button"
-                                    className="admin-danger admin-inline-btn"
-                                    style={{ marginLeft: 'auto' }}
-                                    onClick={() => removeMediaItem(idx)}
-                                  >
-                                    Remove
-                                  </button>
-                                </li>
-                              ))}
-                            </ul>
-                          ) : null}
-                        </div>
                       </>
                     ) : (
-                      <>
-                        <div className="admin-form__row">
-                          <label className="admin-field">
-                            <span>Date</span>
-                            <input
-                              type="text"
-                              value={draft.date || ''}
-                              onChange={(e) =>
-                                setDraft({ ...draft, date: e.target.value })
-                              }
-                              placeholder="e.g., 25–26 September 2026"
-                            />
-                          </label>
-                          <label className="admin-field">
-                            <span>Venue / Location</span>
-                            <input
-                              type="text"
-                              value={draft.location || ''}
-                              onChange={(e) =>
-                                setDraft({ ...draft, location: e.target.value })
-                              }
-                            />
-                          </label>
-                        </div>
-
-                        {activeTab === 'events' ? (
-                          <>
-                            <label className="admin-field">
-                              <span>Organisers (Optional)</span>
-                              <input
-                                type="text"
-                                value={draft.organisers || ''}
-                                onChange={(e) =>
-                                  setDraft({ ...draft, organisers: e.target.value })
-                                }
-                              />
-                            </label>
-                            <div className="admin-form__row">
-                              <label className="admin-field">
-                                <span>Official Event Website URL (Optional)</span>
-                                <input
-                                  type="url"
-                                  placeholder="https://..."
-                                  value={draft.official_url || ''}
-                                  onChange={(e) =>
-                                    setDraft({ ...draft, official_url: e.target.value })
-                                  }
-                                />
-                              </label>
-                              <label className="admin-field">
-                                <span>Event Recap URL (Optional)</span>
-                                <input
-                                  type="url"
-                                  placeholder="https://..."
-                                  value={draft.recap_url || ''}
-                                  onChange={(e) =>
-                                    setDraft({ ...draft, recap_url: e.target.value })
-                                  }
-                                />
-                              </label>
-                            </div>
-
-                            <div className="admin-field">
-                              <div className="admin-subhead">
-                                <span>Event Counters / Statistics (Optional)</span>
-                                <button
-                                  type="button"
-                                  className="admin-add-btn"
-                                  onClick={addStat}
-                                >
-                                  + Add Counter
-                                </button>
-                              </div>
-                              {normalizeArray(draft.stats).length === 0 ? (
-                                <p className="admin-muted">No counters added yet.</p>
-                              ) : (
-                                <div className="admin-repeat-list">
-                                  {normalizeArray(draft.stats).map((stat, idx) => (
-                                    <div key={idx} className="admin-member-row">
-                                      <input
-                                        type="text"
-                                        placeholder="Value (e.g., 600+)"
-                                        value={stat.value || ''}
-                                        onChange={(e) =>
-                                          updateStat(idx, 'value', e.target.value)
-                                        }
-                                      />
-                                      <input
-                                        type="text"
-                                        placeholder="Label (e.g., Participants)"
-                                        value={stat.label || ''}
-                                        onChange={(e) =>
-                                          updateStat(idx, 'label', e.target.value)
-                                        }
-                                      />
-                                      <button
-                                        type="button"
-                                        className="admin-danger admin-inline-btn"
-                                        onClick={() => removeStat(idx)}
-                                      >
-                                        Remove
-                                      </button>
-                                    </div>
-                                  ))}
-                                </div>
-                              )}
-                            </div>
-                          </>
-                        ) : (
-                          <label className="admin-field">
-                            <span>Additional Details (Optional)</span>
-                            <textarea
-                              rows="3"
-                              value={draft.details || ''}
-                              onChange={(e) =>
-                                setDraft({ ...draft, details: e.target.value })
-                              }
-                            />
-                          </label>
-                        )}
-
-                        <div className="admin-field">
-                          <span>
-                            {activeTab === 'events'
-                              ? 'Event Image (Optional)'
-                              : 'Upload Images or Videos (Optional)'}
-                          </span>
-                          <input
-                            type="file"
-                            accept={activeTab === 'events' ? 'image/*' : 'image/*,video/*'}
-                            multiple={activeTab !== 'events'}
-                            disabled={!isSupabaseConfigured || loading || uploading}
-                            onChange={handleImageSelect}
-                          />
-                          {normalizeArray(draft.images).length > 0 ? (
-                            <ul className="admin-media-list">
-                              {normalizeArray(draft.images).map((entry, idx) => {
-                                const url =
-                                  typeof entry === 'string'
-                                    ? entry
-                                    : entry?.url || entry?.src || '';
-                                const isVid =
-                                  entry?.type === 'video' || isVideoUrl(url);
-                                return (
-                                  <li key={`${url}-${idx}`} className="admin-media-item">
-                                    {isVid ? (
-                                      <span className="admin-media-badge">Video</span>
-                                    ) : (
-                                      <img
-                                        src={url}
-                                        alt={`Uploaded preview ${idx + 1}`}
-                                        className="admin-media-thumb"
-                                      />
-                                    )}
-                                    <button
-                                      type="button"
-                                      className="admin-danger admin-inline-btn"
-                                      style={{ marginLeft: 'auto' }}
-                                      onClick={() => removeEventImage(idx)}
-                                    >
-                                      Remove
-                                    </button>
-                                  </li>
-                                );
-                              })}
-                            </ul>
-                          ) : null}
-                        </div>
-                      </>
+                      <label className="admin-field">
+                        <span>Additional Details (Optional)</span>
+                        <textarea
+                          rows="3"
+                          value={draft.details || ''}
+                          onChange={(e) => setDraft({ ...draft, details: e.target.value })}
+                        />
+                      </label>
                     )}
 
-                    <label className="admin-checkbox">
+                    <div className="admin-field">
+                      <span>
+                        {activeTab === 'events'
+                          ? 'Event Image (Optional, max 10 MB)'
+                          : 'Upload Images (10 MB) or Videos (50 MB)'}
+                      </span>
                       <input
-                        type="checkbox"
-                        checked={Boolean(draft.published)}
-                        onChange={(e) =>
-                          setDraft({ ...draft, published: e.target.checked })
+                        type="file"
+                        accept={
+                          activeTab === 'events'
+                            ? 'image/jpeg,image/png,image/webp,image/gif,image/avif'
+                            : 'image/jpeg,image/png,image/webp,image/gif,image/avif,video/mp4,video/webm,video/ogg,video/quicktime'
                         }
+                        multiple={activeTab !== 'events'}
+                        disabled={loading || uploading}
+                        onChange={handleImageSelect}
                       />
-                      <span>Published (visible to public visitors)</span>
-                    </label>
-
-                    {error ? <p className="admin-error" role="alert">{error}</p> : null}
-                    {notice ? <p className="admin-notice" role="status">{notice}</p> : null}
-
-                    <div className="admin-form__actions">
-                      {draft.id ? (
-                        <Button
-                          type="button"
-                          variant="outline"
-                          onClick={() => setDraft(EMPTY_ITEMS[activeTab])}
-                        >
-                          Cancel Edit
-                        </Button>
+                      {normalizeArray(draft.images).length > 0 ? (
+                        <ul className="admin-media-list">
+                          {normalizeArray(draft.images).map((entry, idx) => {
+                            const url =
+                              typeof entry === 'string'
+                                ? entry
+                                : entry?.url || entry?.src || '';
+                            const isVid = entry?.type === 'video' || isVideoUrl(url);
+                            return (
+                              <li key={`${url}-${idx}`} className="admin-media-item">
+                                {isVid ? (
+                                  <span className="admin-media-badge">Video</span>
+                                ) : (
+                                  <img
+                                    src={url}
+                                    alt={`Uploaded preview ${idx + 1}`}
+                                    className="admin-media-thumb"
+                                  />
+                                )}
+                                <span className="admin-media-name">{entry?.name || url}</span>
+                                <button
+                                  type="button"
+                                  className="admin-danger admin-inline-btn"
+                                  onClick={() => removeEventImage(idx)}
+                                >
+                                  Remove
+                                </button>
+                              </li>
+                            );
+                          })}
+                        </ul>
                       ) : null}
-                      <Button
-                        type="submit"
-                        variant="primary"
-                        disabled={!isSupabaseConfigured || loading || uploading}
-                      >
-                        {uploading
-                          ? 'Uploading…'
-                          : loading
-                            ? 'Saving…'
-                            : 'Save Entry'}
-                      </Button>
                     </div>
-                  </form>
-                </section>
+                  </>
+                )}
 
-                <section className="admin-panel">
-                  <h2 className="admin-panel__title">
-                    Existing {activeTab} ({items.length})
-                  </h2>
+                <label className="admin-checkbox">
+                  <input
+                    type="checkbox"
+                    checked={Boolean(draft.published)}
+                    onChange={(e) => setDraft({ ...draft, published: e.target.checked })}
+                  />
+                  <span>Published (visible on the public website)</span>
+                </label>
 
-                  {!isSupabaseConfigured ? (
-                    <p className="admin-muted">
-                      Connect Supabase to load, edit, publish, and delete persistent records.
-                    </p>
-                  ) : items.length === 0 ? (
-                    <p className="admin-muted">
-                      No records found in the <code>{activeTab}</code> table yet.
-                    </p>
-                  ) : (
-                    <ul className="admin-list">
-                      {items.map((item) => (
-                        <li key={item.id} className="admin-list__item">
-                          <div>
-                            <strong>{item.title}</strong>
-                            <span className="admin-list__status">
-                              {item.published ? 'Published' : 'Draft'}
-                            </span>
-                          </div>
-                          <div className="admin-list__actions">
-                            <button type="button" onClick={() => startEdit(item)}>
-                              Edit
-                            </button>
-                            <button type="button" onClick={() => togglePublish(item)}>
-                              {item.published ? 'Unpublish' : 'Publish'}
-                            </button>
-                            {confirmDeleteId === item.id ? (
-                              <button
-                                type="button"
-                                className="admin-danger"
-                                onClick={() => handleDelete(item.id)}
-                              >
-                                Confirm Delete
-                              </button>
-                            ) : (
-                              <button
-                                type="button"
-                                className="admin-danger"
-                                onClick={() => setConfirmDeleteId(item.id)}
-                              >
-                                Delete
-                              </button>
-                            )}
-                          </div>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </section>
-              </div>
-            )}
+                <div className="admin-form__actions">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => setPreviewItem({ ...draft, _tab: activeTab })}
+                  >
+                    Preview Draft
+                  </Button>
+                  {draft.id ? (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() => {
+                        setPendingMediaDeletes([]);
+                        setDraft(EMPTY_ITEMS[activeTab]);
+                      }}
+                    >
+                      Cancel Edit
+                    </Button>
+                  ) : null}
+                  <Button type="submit" variant="primary" disabled={loading || uploading}>
+                    {uploading ? 'Uploading…' : loading ? 'Saving…' : draft.id ? 'Update Entry' : 'Save Entry'}
+                  </Button>
+                </div>
+              </form>
+            </section>
+
+            <section className="admin-panel">
+              <h2 className="admin-panel__title">Existing {activeTab}</h2>
+
+              {loading && items.length === 0 ? (
+                <p className="admin-muted">Loading records…</p>
+              ) : items.length === 0 ? (
+                <p className="admin-muted">
+                  No records found in <code>{activeTab}</code> yet.
+                </p>
+              ) : (
+                <ul className="admin-list">
+                  {items.map((item) => (
+                    <li key={item.id} className="admin-list__item">
+                      <div className="admin-list__info">
+                        <strong>{item.title}</strong>
+                        <span
+                          className={`admin-status-pill ${item.published ? 'admin-status-pill--live' : 'admin-status-pill--draft'}`}
+                        >
+                          {item.published ? 'Published' : 'Draft'}
+                        </span>
+                      </div>
+                      <div className="admin-list__actions">
+                        <button type="button" onClick={() => setPreviewItem({ ...item, _tab: activeTab })}>
+                          Preview
+                        </button>
+                        <button type="button" onClick={() => startEdit(item)}>
+                          Edit
+                        </button>
+                        <button type="button" onClick={() => togglePublish(item)}>
+                          {item.published ? 'Unpublish' : 'Publish'}
+                        </button>
+                        {confirmDeleteId === item.id ? (
+                          <button
+                            type="button"
+                            className="admin-danger"
+                            onClick={() => handleDelete(item.id)}
+                          >
+                            Confirm Delete
+                          </button>
+                        ) : (
+                          <button
+                            type="button"
+                            className="admin-danger"
+                            onClick={() => setConfirmDeleteId(item.id)}
+                          >
+                            Delete
+                          </button>
+                        )}
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
           </div>
         )}
       </div>
+      <Modal
+        isOpen={Boolean(previewItem)}
+        onClose={() => setPreviewItem(null)}
+        label="Draft content preview"
+      >
+        {previewItem ? (
+          <div>
+            <span className="admin-status-pill admin-status-pill--draft">
+              Preview — {previewItem.published ? 'Published' : 'Draft'}
+            </span>
+            <h2 style={{ marginTop: '0.75rem' }}>{previewItem.title || 'Untitled'}</h2>
+            {previewItem.category ? (
+              <p className="admin-muted" style={{ marginTop: '0.25rem' }}>
+                Category: {previewItem.category}
+                {previewItem.featured ? ' · Featured' : ''}
+              </p>
+            ) : null}
+            {previewItem.short_desc ? (
+              <p style={{ marginTop: '0.75rem', whiteSpace: 'pre-line' }}>
+                {previewItem.short_desc}
+              </p>
+            ) : null}
+            {previewItem.problem ? (
+              <p style={{ marginTop: '0.75rem', fontSize: '0.9rem' }}>
+                <strong>Problem:</strong> {previewItem.problem}
+              </p>
+            ) : null}
+            {previewItem.date || previewItem.location ? (
+              <p className="admin-muted" style={{ marginTop: '0.75rem' }}>
+                {[previewItem.date, previewItem.location].filter(Boolean).join(' · ')}
+              </p>
+            ) : null}
+          </div>
+        ) : null}
+      </Modal>
     </div>
   );
 }

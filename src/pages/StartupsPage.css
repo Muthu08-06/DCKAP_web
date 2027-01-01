@@ -1009,23 +1009,26 @@
 
   @media (min-width: 900px) {
     .showcase-card {
-      grid-template-columns: minmax(280px, 42%) 1fr;
-      height: 24rem;
+      grid-template-columns: minmax(300px, 42%) 1fr;
+      min-height: 21rem;
     }
 
     .showcase-card__media {
       height: 100%;
+      min-height: 21rem;
       border-bottom: none;
       border-right: 1px solid var(--color-light-grey);
     }
 
     .showcase-card__desc-scroll {
       max-height: none;
+      overflow-y: visible;
+      padding-right: 0;
     }
 
     /* Alternating left-right layout: even projects put info left, image right */
     .showcase-list > :nth-child(even) .showcase-card {
-      grid-template-columns: 1fr minmax(280px, 42%);
+      grid-template-columns: 1fr minmax(300px, 42%);
     }
 
     .showcase-list > :nth-child(even) .showcase-card__media {

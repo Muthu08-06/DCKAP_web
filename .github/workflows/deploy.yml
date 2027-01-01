@@ -31,8 +31,20 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Build production bundle
-        run: npm run build
+      - name: Run automated tests
+        run: npm test
+
+      - name: Run ESLint
+        run: npm run lint
+
+      - name: Build production bundle for GitHub Pages
+        # Public frontend configuration ONLY — NEVER add service_role, RESEND_API_KEY, or secret keys here.
+        # --base=/DCKAP_web/ keeps GitHub Pages asset paths correct while preserving local vite.config.js.
+        env:
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL || secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY || secrets.VITE_SUPABASE_ANON_KEY }}
+          VITE_SUPABASE_BUCKET: ${{ vars.VITE_SUPABASE_BUCKET || 'dckap-media' }}
+        run: npm run build -- --base=/DCKAP_web/
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5

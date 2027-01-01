@@ -4,7 +4,7 @@ import { Reveal } from '../components/ui/Reveal.jsx';
 import { homeData } from '../data/home.js';
 import { siteConfig } from '../data/siteConfig.js';
 import { useDocumentTitle } from '../hooks/useDocumentTitle.js';
-import { getPublicRowById, isSupabaseConfigured } from '../lib/supabase.js';
+import { getPublicRowById, isSafeHttpUrl, isSafeMediaUrl, isSupabaseConfigured } from '../lib/supabase.js';
 import './HomePage.css';
 
 const STATUS_LABELS = {
@@ -39,14 +39,32 @@ export default function HomePage() {
   const announcement = settings?.description?.trim() || homeData.announcement;
   const deadlineValue = settings?.closing_deadline?.trim() || homeData.deadline.value;
   const openingDate = settings?.opening_date?.trim() || '';
-  const registrationUrl = settings?.registration_url?.trim() || homeData.registrationUrl;
+  const rawRegistrationUrl = settings?.registration_url?.trim() || homeData.registrationUrl;
+  const registrationUrl = isSafeHttpUrl(rawRegistrationUrl) ? rawRegistrationUrl : '';
   const ctaLabel = settings?.cta_text?.trim() || homeData.ctaLabel;
   const ctaVisible = settings ? Boolean(settings.cta_visible) : true;
+  const heroImageSrc =
+    settings?.hero_image_url?.trim() && isSafeMediaUrl(settings.hero_image_url)
+      ? settings.hero_image_url.trim()
+      : homeData.heroImage.src;
+  const contactEmail = settings?.contact_email?.trim() || homeData.contact.email;
+  const contactLocation = settings?.address?.trim() || homeData.location.value;
+  const contactPhones = settings?.contact_phone?.trim()
+    ? [settings.contact_phone.trim()]
+    : homeData.contact.phones;
 
-  useDocumentTitle(
-    'DCKAP Incubation Centre | Cohort 2',
-    `${announcement} Last date to apply: ${deadlineValue}`,
-  );
+  const pageTitle =
+    settings?.site_title?.trim() ||
+    (statusKey === 'closed'
+      ? 'DCKAP Incubation Centre | Applications Closed'
+      : statusKey === 'upcoming'
+        ? 'DCKAP Incubation Centre | Coming Soon'
+        : 'DCKAP Incubation Centre | Cohort 2');
+  const pageDesc =
+    settings?.seo_description?.trim() ||
+    `${announcement} Last date to apply: ${deadlineValue}`;
+
+  useDocumentTitle(pageTitle, pageDesc);
 
   return (
     <div className="home-page">
@@ -60,12 +78,16 @@ export default function HomePage() {
                 <img
                   src={siteConfig.logos.dckap.src}
                   alt={siteConfig.logos.dckap.alt}
+                  width={siteConfig.logos.dckap.width}
+                  height={siteConfig.logos.dckap.height}
                   className="home-hero__logo-dckap"
                 />
                 <span className="home-hero__brand-sep" aria-hidden="true" />
                 <img
                   src={siteConfig.logos.gct.src}
                   alt={siteConfig.logos.gct.alt}
+                  width={siteConfig.logos.gct.width}
+                  height={siteConfig.logos.gct.height}
                   className="home-hero__logo-gct"
                 />
               </div>
@@ -128,9 +150,13 @@ export default function HomePage() {
               <div className="home-hero__accent-ring" aria-hidden="true" />
               <div className="home-hero__media">
                 <img
-                  src={homeData.heroImage.src}
+                  src={heroImageSrc}
                   alt={homeData.heroImage.alt}
+                  width={800}
+                  height={680}
                   className="home-hero__img"
+                  decoding="async"
+                  fetchPriority="high"
                 />
                 <div className="home-hero__media-overlay" aria-hidden="true" />
                 <div className="home-hero__media-badge" aria-hidden="true">
@@ -239,7 +265,7 @@ export default function HomePage() {
                   {homeData.location.label}
                 </p>
                 <p className="home-detail-card__value">
-                  {homeData.location.value}
+                  {contactLocation}
                 </p>
               </article>
             </Reveal>
@@ -267,13 +293,13 @@ export default function HomePage() {
                 </p>
                 <div className="home-contact-links">
                   <a
-                    href={`mailto:${homeData.contact.email}`}
+                    href={`mailto:${contactEmail}`}
                     className="home-contact-link"
                   >
-                    {homeData.contact.email}
+                    {contactEmail}
                   </a>
                   <p className="home-contact-phones">
-                    {homeData.contact.phones.map((num, idx) => (
+                    {contactPhones.map((num, idx) => (
                       <span key={num}>
                         {idx > 0 ? ' | ' : null}
                         <a href={`tel:${num}`} className="home-contact-link">

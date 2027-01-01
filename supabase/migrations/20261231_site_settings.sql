@@ -1,5 +1,5 @@
 -- Additive migration: Home page / Announcements CMS table
--- Safe & non-destructive: creates public.site_settings with admin-only write access.
+-- Safe, non-destructive & idempotent: can be re-run without duplicate-policy errors.
 -- Review before executing in the Supabase SQL Editor.
 
 create table if not exists public.site_settings (
@@ -18,11 +18,13 @@ create table if not exists public.site_settings (
 alter table public.site_settings enable row level security;
 
 -- Public visitors can read Home announcement settings
+drop policy if exists "Public read site settings" on public.site_settings;
 create policy "Public read site settings"
   on public.site_settings for select
   using (true);
 
 -- Only authorized admins can insert/update/delete settings
+drop policy if exists "Admins manage site settings" on public.site_settings;
 create policy "Admins manage site settings"
   on public.site_settings for all
   using (public.is_admin())

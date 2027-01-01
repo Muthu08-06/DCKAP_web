@@ -222,8 +222,8 @@
     border-radius: 1.5rem;
     padding: clamp(1.5rem, 3vw, 2.25rem);
     box-shadow: var(--shadow-sm);
-    opacity: 0.45;
-    transform: translateY(8px);
+    opacity: 1;
+    transform: none;
     transition:
       opacity 360ms var(--ease-standard),
       transform 360ms var(--ease-standard),
@@ -269,6 +269,16 @@
   }
 
   @media (min-width: 1024px) {
+    .process-stage-card {
+      opacity: 0.62;
+      transform: translateY(6px);
+    }
+
+    .process-stage-card--active {
+      opacity: 1;
+      transform: translateY(-3px);
+    }
+
     .process-timeline {
       grid-template-columns: 18rem 1fr;
       gap: var(--space-12);

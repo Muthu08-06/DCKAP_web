@@ -5,7 +5,7 @@ import { Reveal } from '../components/ui/Reveal.jsx';
 import { SectionHeading } from '../components/ui/SectionHeading.jsx';
 import { eventsData } from '../data/events.js';
 import { useDocumentTitle } from '../hooks/useDocumentTitle.js';
-import { isSupabaseConfigured, listPublishedRows } from '../lib/supabase.js';
+import { isSafeHttpUrl, isSafeMediaUrl, isSupabaseConfigured, listPublishedRows } from '../lib/supabase.js';
 import './EventsPage.css';
 
 function isVideoUrl(url) {
@@ -16,11 +16,11 @@ function normalizeImages(raw) {
   if (!Array.isArray(raw)) return [];
   return raw
     .map((item) => {
-      if (typeof item === 'string' && item.trim()) {
+      if (typeof item === 'string' && isSafeMediaUrl(item)) {
         return { src: item.trim(), type: isVideoUrl(item) ? 'video' : 'image' };
       }
       const src = item?.src || item?.url || '';
-      if (!src) return null;
+      if (!src || !isSafeMediaUrl(src)) return null;
       return {
         src,
         type: item?.type === 'video' || isVideoUrl(src) ? 'video' : 'image',
@@ -85,7 +85,7 @@ function ActivityGallery({ photos, title }) {
 }
 
 function FeaturedEventCard({ event, headingId }) {
-  const heroMedia = event.heroImage || null;
+  const heroMedia = event.heroImage && isSafeMediaUrl(event.heroImage) ? event.heroImage : null;
 
   return (
     <Reveal variant="scale-in">
@@ -125,9 +125,21 @@ function FeaturedEventCard({ event, headingId }) {
               ) : null}
             </div>
 
-            {event.officialSite || event.recap ? (
+            {event.stats && event.stats.length > 0 ? (
+              <div className="event-feature__stats" aria-label="Event highlights">
+                {event.stats.map((stat, i) => (
+                  <div key={`${stat.label}-${i}`} className="event-feature__stat">
+                    <span className="event-feature__stat-value">{stat.value}</span>
+                    <span className="event-feature__stat-label">{stat.label}</span>
+                  </div>
+                ))}
+              </div>
+            ) : null}
+
+            {(event.officialSite && isSafeHttpUrl(event.officialSite)) ||
+            (event.recap && isSafeHttpUrl(event.recap)) ? (
               <div className="event-links">
-                {event.officialSite ? (
+                {event.officialSite && isSafeHttpUrl(event.officialSite) ? (
                   <Button
                     href={event.officialSite}
                     target="_blank"
@@ -139,7 +151,7 @@ function FeaturedEventCard({ event, headingId }) {
                     <ArrowRightIcon size={16} />
                   </Button>
                 ) : null}
-                {event.recap ? (
+                {event.recap && isSafeHttpUrl(event.recap) ? (
                   <Button
                     href={event.recap}
                     target="_blank"
@@ -161,6 +173,7 @@ function FeaturedEventCard({ event, headingId }) {
                 alt={event.heroAlt || event.title}
                 className="event-feature__img"
                 loading="lazy"
+                decoding="async"
               />
             </div>
           ) : null}
@@ -177,19 +190,45 @@ export default function EventsPage() {
   const [dbEvents, setDbEvents] = useState([]);
   const [dbActivities, setDbActivities] = useState([]);
   const [loading, setLoading] = useState(isSupabaseConfigured);
+  const [loadError, setLoadError] = useState('');
+
+  const fetchContent = () => {
+    if (!isSupabaseConfigured) return;
+    setLoading(true);
+    setLoadError('');
+    Promise.all([
+      listPublishedRows('events'),
+      listPublishedRows('activities'),
+    ])
+      .then(([eventRows, activityRows]) => {
+        setDbEvents(Array.isArray(eventRows) ? eventRows : []);
+        setDbActivities(Array.isArray(activityRows) ? activityRows : []);
+      })
+      .catch((err) => {
+        setLoadError(err.message || 'Unable to load events and activities right now.');
+      })
+      .finally(() => {
+        setLoading(false);
+      });
+  };
 
   useEffect(() => {
     let active = true;
     if (!isSupabaseConfigured) return undefined;
 
     Promise.all([
-      listPublishedRows('events').catch(() => []),
-      listPublishedRows('activities').catch(() => []),
+      listPublishedRows('events'),
+      listPublishedRows('activities'),
     ])
       .then(([eventRows, activityRows]) => {
         if (!active) return;
         setDbEvents(Array.isArray(eventRows) ? eventRows : []);
         setDbActivities(Array.isArray(activityRows) ? activityRows : []);
+        setLoadError('');
+      })
+      .catch((err) => {
+        if (!active) return;
+        setLoadError(err.message || 'Unable to load events and activities right now.');
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -213,11 +252,13 @@ export default function EventsPage() {
     recap: ev.links.recap,
     heroImage: ev.heroImage,
     heroAlt: ev.heroAlt,
+    stats: ev.stats,
   };
 
   const mappedDbEvents = dbEvents.map((row) => {
     const media = normalizeImages(row.images);
     const firstImage = media.find((m) => m.type === 'image');
+    const rawStats = Array.isArray(row.stats) ? row.stats : [];
     return {
       id: row.id,
       statusLabel: row.status_label || '',
@@ -231,6 +272,7 @@ export default function EventsPage() {
       recap: row.recap_url || '',
       heroImage: firstImage?.src || null,
       heroAlt: row.title,
+      stats: rawStats.filter((s) => s?.value && s?.label),
     };
   });
 
@@ -242,6 +284,8 @@ export default function EventsPage() {
     title: item.title,
     date: item.date || '',
     location: item.location || '',
+    shortDesc: item.short_desc || '',
+    details: item.details || '',
     photos: normalizeImages(item.images),
   }));
 
@@ -266,7 +310,14 @@ export default function EventsPage() {
           </Reveal>
 
           {loading ? (
-            <p className="events-state">Loading events…</p>
+            <p className="events-state" role="status">Loading events…</p>
+          ) : loadError ? (
+            <div className="events-state events-state--error" role="alert">
+              <p>{loadError}</p>
+              <Button type="button" variant="outline" size="sm" onClick={fetchContent}>
+                Try Again
+              </Button>
+            </div>
           ) : featuredEvents.length === 0 ? (
             <p className="events-state">No published events yet.</p>
           ) : (
@@ -291,7 +342,9 @@ export default function EventsPage() {
           </Reveal>
 
           {loading ? (
-            <p className="events-state">Loading activities…</p>
+            <p className="events-state" role="status">Loading activities…</p>
+          ) : loadError ? (
+            <p className="events-state">Activities could not be loaded. Use Try Again above.</p>
           ) : activitiesToShow.length === 0 ? (
             <p className="events-state">No published activities yet.</p>
           ) : (
@@ -309,6 +362,12 @@ export default function EventsPage() {
                       <p className="activity-card__meta-line">
                         <strong>Date:</strong> {activity.date}
                       </p>
+                    ) : null}
+                    {activity.shortDesc ? (
+                      <p className="activity-card__desc">{activity.shortDesc}</p>
+                    ) : null}
+                    {activity.details ? (
+                      <p className="activity-card__details">{activity.details}</p>
                     ) : null}
 
                     {activity.photos.length > 0 ? (

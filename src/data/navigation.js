@@ -11,6 +11,7 @@ export const primaryNavigation = [
   { id: 'startups', label: 'Startups & Innovations', to: '/startups' },
   { id: 'process', label: 'Incubation Process', to: '/process' },
   { id: 'events', label: 'Events & Activities', to: '/events' },
+  { id: 'apply', label: 'Apply', to: '/apply' },
 ];
 
 export const primaryCta = {
@@ -26,6 +27,7 @@ export const footerNavigation = [
       { label: 'Startups & Innovations', to: '/startups' },
       { label: 'Incubation Process', to: '/process' },
       { label: 'Events & Activities', to: '/events' },
+      { label: 'Apply', to: '/apply' },
     ],
   },
 ];

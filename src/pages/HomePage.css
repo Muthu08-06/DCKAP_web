@@ -408,6 +408,7 @@
     text-decoration: underline;
     text-decoration-color: rgba(201, 75, 36, 0.35);
     text-underline-offset: 3px;
+    overflow-wrap: anywhere;
     transition: color var(--duration-fast) var(--ease-standard);
   }
 

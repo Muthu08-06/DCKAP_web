@@ -4,7 +4,9 @@ import { ArrowRightIcon } from '../components/ui/Icons.jsx';
 import { useDocumentTitle } from '../hooks/useDocumentTitle.js';
 
 export default function NotFoundPage() {
-  useDocumentTitle('Page Not Found', 'The requested page could not be found.');
+  useDocumentTitle('Page Not Found', 'The requested page could not be found.', {
+    noIndex: true,
+  });
 
   return (
     <>
